@@ -310,7 +310,10 @@ secret, ce qui est prêt :
 | `printful.key: "refused"` | jeton Printful invalide ou expiré |
 | `printful.products: 0` | aucun produit synchronisé avec un prix |
 | `mail: "missing"` | `BREVO_API_KEY` absente, ou pas redéployé |
-| `mail: "refused"` | clé Brevo invalide |
+| `mail: "key_invalid"` | Brevo ne reconnaît pas la clé : c'est la clé « SMTP » (`xsmtpsib-`) au lieu de la clé « API » (`xkeysib-`), ou elle a été coupée au copier-coller. Regénérez-la sur https://app.brevo.com/settings/keys/api, onglet *API keys* |
+| `mail: "ip_blocked"` | la protection par adresse IP de Brevo bloque Netlify (dont l'adresse change sans cesse). Brevo, votre nom en haut à droite, *Security*, *Authorized IPs* : désactivez le blocage des adresses inconnues. Sans redéploiement |
+| `mail: "account_not_activated"` | Brevo n'a pas encore validé le compte : attendez sa validation, ou écrivez à son support |
+| `mail: "refused"` | Brevo refuse la clé sans dire pourquoi |
 | `mail: "sender_unknown"` | `contact@cheminvert.org` n'est pas déclaré comme expéditeur dans Brevo |
 | `mail: "sender_not_validated"` | l'expéditeur existe, mais le code de validation n'a pas été saisi |
 

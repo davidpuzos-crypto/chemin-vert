@@ -91,7 +91,9 @@ const printful = {
 
 const brevo = {
   envois: [],          // messages acceptés
-  enPanne: false
+  enPanne: false,
+  refus: null,         // { status, corps } : simule un refus de Brevo, clé valide ou non
+  expediteurs: [{ email: "contact@cheminvert.org", active: true }]
 };
 
 const json = (status, corps) => new Response(corps === null ? null : JSON.stringify(corps), {
@@ -143,7 +145,9 @@ globalThis.fetch = async (url, init = {}) => {
 
   if (u.hostname === "api.brevo.com") {
     if (brevo.enPanne) return json(503, { code: "unavailable", message: "Service indisponible" });
+    if (brevo.refus) return json(brevo.refus.status, brevo.refus.corps);
     if (init.headers?.["api-key"] !== "xkeysib-test") return json(401, { code: "unauthorized", message: "Key not found" });
+    if (methode === "GET" && u.pathname === "/v3/senders") return json(200, { senders: brevo.expediteurs });
     if (methode === "POST" && u.pathname === "/v3/smtp/email") {
       brevo.envois.push(corps);
       return json(201, { messageId: `<${brevo.envois.length}@test>` });
@@ -205,6 +209,7 @@ const { default: rattrapage } = await import("./functions/reconcile-orders.mjs")
 const { default: produits } = await import("./functions/get-products.mjs");
 const { default: retractation } = await import("./functions/withdraw.mjs");
 const { siteOrigin } = await import("./lib/site.mjs");
+const { etatCourriel } = await import("./lib/courriel.mjs");
 
 let pass = 0, fail = 0;
 function check(label, obtenu, attendu) {
@@ -249,7 +254,8 @@ const remiseAZero = () => {
   sumup.lectures = 0; sumup.refus = null; sumup.enPanne = false; sumup.sansPageHebergee = false;
   printful.commandes.length = 0; printful.appelsCommande = 0; printful.appelsTarifs.length = 0;
   printful.panneCommandes = 0; printful.erreurTarifs = null;
-  brevo.envois.length = 0; brevo.enPanne = false;
+  brevo.envois.length = 0; brevo.enPanne = false; brevo.refus = null;
+  brevo.expediteurs = [{ email: "contact@cheminvert.org", active: true }];
 };
 
 /* ====================================================================== */
@@ -845,6 +851,52 @@ remiseAZero();
   const id = lireBrut(`orders/${cmd.reference}`).checkoutId;
   payer(id); await signaler(id);
   check("… et une commande part quand même, coordonnées effacées", [lireBrut(`orders/${cmd.reference}`).courriel, "adresse" in lireBrut(`orders/${cmd.reference}`)], ["sans", false]);
+}
+
+console.log("\n— Page de contrôle : état du service d'e-mail —");
+remiseAZero();
+{
+  const cle = process.env.BREVO_API_KEY;
+
+  delete process.env.BREVO_API_KEY;
+  check("aucune clé", await etatCourriel(), "missing");
+
+  process.env.BREVO_API_KEY = "xkeysib-test";
+  check("clé valide, expéditeur validé", await etatCourriel(), "ok");
+
+  brevo.expediteurs = [{ email: "autre@exemple.fr", active: true }];
+  check("expéditeur inconnu de Brevo (contact@ pas déclaré)", await etatCourriel(), "sender_unknown");
+  brevo.expediteurs = [{ email: "Contact@CheminVert.org", active: false }];
+  check("expéditeur déclaré mais pas validé", await etatCourriel(), "sender_not_validated");
+
+  process.env.MAIL_FROM = "moi@gmail.com";
+  brevo.expediteurs = [{ email: "moi@gmail.com", active: true }];
+  check("MAIL_FROM : c'est cette adresse qui est vérifiée", await etatCourriel(), "ok");
+  delete process.env.MAIL_FROM;
+  brevo.expediteurs = [{ email: "contact@cheminvert.org", active: true }];
+
+  process.env.BREVO_API_KEY = "xsmtpsib-clé-smtp-au-lieu-de-la-clé-api";
+  check("mauvaise clé (SMTP au lieu d'API) : « key_invalid »", await etatCourriel(), "key_invalid");
+  process.env.BREVO_API_KEY = "xkeysib-test";
+
+  brevo.refus = { status: 401, corps: { code: "unauthorized", message: "We have detected you are using an unrecognised IP address 54.12.34.56. If you performed this action make sure to add the new IP address in this link: https://app.brevo.com/security/authorised_ips" } };
+  check("adresse IP bloquée par Brevo : « ip_blocked »", await etatCourriel(), "ip_blocked");
+
+  brevo.refus = { status: 403, corps: { code: "permission_denied", message: "Your account is not yet activated. Please contact our support team." } };
+  check("compte pas encore validé : « account_not_activated »", await etatCourriel(), "account_not_activated");
+  brevo.refus = { status: 403, corps: { code: "account_under_validation", message: "Account under validation" } };
+  check("compte en cours d'examen : « account_not_activated »", await etatCourriel(), "account_not_activated");
+
+  brevo.refus = { status: 403, corps: {} };
+  check("refus sans explication : « refused »", await etatCourriel(), "refused");
+  brevo.refus = null;
+
+  brevo.enPanne = true;
+  check("Brevo en panne : « unknown », qui ne bloque pas l'ouverture", await etatCourriel(), "unknown");
+  brevo.enPanne = false;
+
+  check("le résultat est un simple code, jamais un texte de Brevo (pas d'adresse IP)", /^[a-z_]+$/.test(await etatCourriel()), true);
+  if (cle === undefined) delete process.env.BREVO_API_KEY; else process.env.BREVO_API_KEY = cle;
 }
 
 console.log(`\n${pass} réussis, ${fail} échoués\n`);

@@ -72,12 +72,29 @@ export async function envoyer({ to, toName, subject, text, html, replyTo }) {
   return true;
 }
 
+/* Brevo répond 401 ou 403 pour des raisons très différentes, que seul le texte
+   de sa réponse distingue. On les nomme, pour que la page de contrôle dise quoi
+   corriger plutôt que « refusé ». Le texte brut, lui, va dans les journaux
+   privés de Netlify : il peut citer l'adresse IP de la fonction. */
+function causeDuRefus(status, payload) {
+  const texte = `${payload?.code || ""} ${payload?.message || ""}`;
+  // « We have detected you are using an unrecognised IP address… »
+  if (/unrecogni[sz]ed ip|authori[sz]ed[_ ]ips?|ip address/i.test(texte)) return "ip_blocked";
+  // Compte neuf, pas encore examiné par Brevo, ou suspendu.
+  if (/validation|not yet activated|activate your account|suspended|blocked|under review/i.test(texte)) {
+    return "account_not_activated";
+  }
+  // « Key not found » : clé inconnue, mauvais type de clé, ou coupée au collage.
+  if (status === 401) return "key_invalid";
+  return "refused";
+}
+
 /**
  * Le service d'envoi est-il réellement utilisable ? Sert à la page de contrôle.
  * Une clé présente ne suffit pas : Brevo refuse tout message dont l'adresse
  * d'expédition n'a pas été validée.
  *
- * @returns {Promise<"ok"|"missing"|"refused"|"sender_not_validated"|"sender_unknown"|"unknown">}
+ * @returns {Promise<"ok"|"missing"|"key_invalid"|"ip_blocked"|"account_not_activated"|"refused"|"sender_not_validated"|"sender_unknown"|"unknown">}
  */
 export async function etatCourriel() {
   if (!mailConfigured()) return "missing";
@@ -86,7 +103,12 @@ export async function etatCourriel() {
       headers: { "api-key": cle(), Accept: "application/json" },
       signal: AbortSignal.timeout(DELAI_MS)
     });
-    if (res.status === 401 || res.status === 403) return "refused";
+    if (res.status === 401 || res.status === 403) {
+      let payload = null;
+      try { payload = await res.json(); } catch { /* réponse vide */ }
+      console.warn("brevo: contrôle refusé —", res.status, `${payload?.code || ""} ${payload?.message || ""}`.trim().slice(0, 240));
+      return causeDuRefus(res.status, payload);
+    }
     if (!res.ok) return "unknown";
     const { senders = [] } = await res.json();
     const moi = senders.find(x => String(x.email || "").toLowerCase() === expediteur().toLowerCase());
