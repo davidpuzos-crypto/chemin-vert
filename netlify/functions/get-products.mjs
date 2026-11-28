@@ -5,6 +5,7 @@
    ========================================================================== */
 
 import { getCatalog } from "../lib/printful.mjs";
+import { paysAutorises } from "../lib/commande.mjs";
 
 export default async (req) => {
   if (req.method !== "GET") {
@@ -14,7 +15,9 @@ export default async (req) => {
   try {
     const { products, stale } = await getCatalog();
     return Response.json(
-      { products, stale },
+      // `countries` : pays proposés dans le formulaire de livraison. Le
+      // serveur revérifie de toute façon le pays au moment du devis.
+      { products, stale, countries: paysAutorises() },
       {
         headers: {
           // 60 s côté navigateur/CDN : c'est le cache serveur (10 min, dans

@@ -73,7 +73,7 @@
     <section class="section section--tight">
       <div class="container prose reveal" lang="fr">
 
-        <p><em>Version du 16 octobre 2026.</em></p>
+        <p><em>Version du 28 novembre 2026.</em></p>
 
         <h2>Qui est responsable de vos données</h2>
         <p>
@@ -96,9 +96,10 @@
           adresse IP conservée.
         </p>
         <p>
-          Si vous passez commande dans la boutique, les informations nécessaires
-          à la livraison et au paiement sont traitées par Stripe et Printful,
-          chacun responsable de son propre traitement.
+          Signer la charte et commander dans la boutique sont deux choses
+          séparées : signer ne demande que votre adresse e-mail. La boutique,
+          elle, a besoin de quoi vous livrer. Ce second cas est décrit plus bas,
+          dans la partie « Si vous commandez dans la boutique ».
         </p>
 
         <h2>Pourquoi, et sur quelle base</h2>
@@ -143,6 +144,65 @@
           vous désinscrivez.
         </p>
 
+        <h2 id="boutique">Si vous commandez dans la boutique</h2>
+        <p>Pour préparer et livrer une commande, vous indiquez :</p>
+        <ul>
+          <li>votre <strong>nom</strong> et votre <strong>adresse de livraison</strong> ;</li>
+          <li>votre <strong>adresse e-mail</strong>, pour la confirmation et le suivi de la commande ;</li>
+          <li>un <strong>numéro de téléphone</strong>, seulement si vous souhaitez le donner au transporteur.</li>
+        </ul>
+        <p>
+          Ces informations servent uniquement à exécuter votre commande : c'est
+          la base légale du traitement (l'exécution du contrat de vente). Elles
+          ne sont utilisées pour aucune prospection, et l'adresse e-mail d'une
+          commande n'est pas ajoutée aux signataires de la charte.
+        </p>
+        <p><strong>Qui les reçoit :</strong></p>
+        <ul>
+          <li>
+            <strong>Printful</strong> (Printful Latvia AS, Lettonie, et ses
+            sociétés affiliées), qui fabrique les articles et les expédie : nom,
+            adresse, e-mail et téléphone. Selon le lieu de fabrication, ces
+            données peuvent être traitées hors de l'Union européenne, dans le
+            cadre des garanties contractuelles prévues par Printful ;
+          </li>
+          <li>
+            <strong>SumUp Limited</strong> (Irlande), qui encaisse le
+            paiement. Vos données bancaires sont saisies directement sur sa
+            page : ce site ne les voit jamais et ne les conserve pas ;
+          </li>
+          <li>
+            <strong>Brevo</strong> (Sendinblue SAS, France), qui achemine
+            l'e-mail de confirmation ;
+          </li>
+          <li>
+            <strong>Netlify, Inc.</strong>, qui héberge le site et le
+            traitement des commandes.
+          </li>
+        </ul>
+        <p><strong>Combien de temps :</strong></p>
+        <ul>
+          <li>
+            sur ce site, votre nom, votre adresse, votre e-mail et votre
+            téléphone sont <strong>effacés dès que la commande a été transmise
+            à l'atelier</strong> et que la confirmation vous a été envoyée. Il
+            n'en reste qu'une trace sans donnée personnelle (numéro de
+            commande, montants), supprimée au bout de 30 jours ;
+          </li>
+          <li>
+            un panier dont le paiement n'a pas abouti est effacé au bout de
+            24 heures ;
+          </li>
+          <li>
+            les factures et pièces comptables sont conservées dix ans, comme la
+            loi l'impose à tout vendeur ;
+          </li>
+          <li>
+            une déclaration de rétractation est conservée 90 jours, le temps de
+            traiter le retour et le remboursement.
+          </li>
+        </ul>
+
         <h2>Vos droits</h2>
         <p>Vous pouvez à tout moment :</p>
         <ul>
@@ -171,17 +231,25 @@
           navigation n'est pas suivie.
         </p>
         <p>
-          Trois informations sont enregistrées dans la mémoire locale de votre
-          navigateur, uniquement pour le fonctionnement du site, et ne quittent
-          jamais votre appareil :
+          Quelques informations sont enregistrées dans la mémoire locale de
+          votre navigateur, uniquement pour le fonctionnement du site, et ne
+          quittent votre appareil que lorsque vous validez vous-même une
+          commande :
         </p>
         <ul>
           <li><code>cv_lang</code> : la langue que vous avez choisie ;</li>
           <li><code>cv_cart</code> : le contenu de votre panier ;</li>
+          <li><code>cv_pending_order</code> : le numéro de votre dernière commande, le temps de vérifier qu'elle est payée ;</li>
           <li><code>cv_demo_signatures</code> : utilisé seulement si la base est momentanément injoignable.</li>
         </ul>
         <p>
-          Vous pouvez les effacer à tout moment en vidant les données de site
+          Pendant une commande, l'adresse de livraison que vous saisissez est
+          aussi gardée dans la mémoire de l'onglet (<code>cv_checkout</code>),
+          pour ne pas avoir à la retaper si vous revenez de la page de
+          paiement. Elle disparaît à la fermeture de l'onglet.
+        </p>
+        <p>
+          Vous pouvez tout effacer à tout moment en vidant les données de site
           dans les réglages de votre navigateur.
         </p>
 

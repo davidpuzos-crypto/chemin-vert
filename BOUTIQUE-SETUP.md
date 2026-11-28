@@ -1,32 +1,36 @@
-# Boutique Chemin Vert — guide de configuration
+# Boutique Chemin Vert : guide de configuration
 
 Ce guide explique, étape par étape, comment mettre la boutique en ligne.
-Aucune ligne de code à écrire : tout se fait dans trois interfaces web
-(**Printful**, **Stripe**, **Netlify**).
+Aucune ligne de code à écrire : tout se fait dans quatre interfaces web
+(**Printful**, **SumUp**, **Brevo**, **Netlify**).
 
-Comptez **45 minutes** la première fois.
+| Qui | Fait quoi |
+|---|---|
+| **Printful** | fabrique les articles à la demande et les expédie |
+| **SumUp** | encaisse le paiement par carte |
+| **Brevo** | envoie les e-mails (confirmation, accusé de rétractation, alertes) |
+| **Netlify** | héberge le site et fait le lien entre les trois |
+
+Comptez **une heure** la première fois.
 
 ---
 
-## 0. À lire en premier : la sécurité de la clé Printful
+## 0. À lire en premier : la sécurité des clés
 
-> ⚠️ **La clé Printful qui a circulé par message est compromise.**
-> Elle a été visible en clair dans une conversation : il faut la **révoquer**
-> et en générer une nouvelle (étape 1). Elle n'a été écrite dans **aucun
-> fichier** de ce dépôt.
-
-Règle générale, valable pour toujours :
+Trois clés secrètes font fonctionner la boutique : celle de Printful, celle de
+SumUp et celle de Brevo. Qui les possède peut commander à vos frais, voir vos
+encaissements ou écrire au nom de la boutique.
 
 | ❌ Jamais | ✅ Toujours |
 |---|---|
-| La clé dans un fichier `.html`, `.js` ou `config.js` | La clé dans les *Environment variables* de Netlify |
-| La clé dans un message, une capture d'écran, un ticket | La clé lue par le serveur via `process.env.PRINTFUL_API_KEY` |
-| La clé dans un commit Git (même supprimé ensuite) | Une clé **révoquée immédiatement** si elle a fuité |
+| Une clé dans un fichier `.html`, `.js` ou `config.js` | La clé dans les *Environment variables* de Netlify |
+| Une clé dans un message, une capture d'écran, un ticket | La case **Contains secret values** cochée |
+| Une clé dans un commit Git (même supprimé ensuite) | Une clé **révoquée immédiatement** si elle a fuité |
 
-Tout ce qui part sur GitHub est public et permanent. Les fonctions
-serverless (dossier `netlify/functions/`) sont le **seul** endroit qui voit
-la clé : leur code s'exécute sur les serveurs de Netlify, jamais dans le
-navigateur du visiteur.
+Tout ce qui part sur GitHub est public et permanent. Les fonctions serveur
+(dossier `netlify/functions/`) sont le **seul** endroit qui voit les clés :
+leur code s'exécute sur les serveurs de Netlify, jamais dans le navigateur du
+visiteur.
 
 ---
 
@@ -35,254 +39,221 @@ navigateur du visiteur.
 ```
 chemin-vert/
 │
-├── netlify.toml                 ← configuration Netlify (redirections /api/*)
-├── package.json                 ← dépendances des fonctions (stripe, blobs)
-├── .env.example                 ← MODÈLE des variables (aucun secret réel)
-├── .gitignore                   ← empêche de commiter .env par accident
+├── netlify.toml                  ← configuration Netlify (redirections /api/*)
+├── package.json                  ← dépendances des fonctions
+├── .env.example                  ← MODÈLE des variables (aucun secret réel)
 │
 ├── netlify/
-│   ├── lib/
-│   │   └── printful.mjs         ← 🔒 accès API Printful (SERVEUR uniquement)
-│   └── functions/
-│       ├── get-products.mjs     ← GET  /api/get-products   → catalogue
-│       ├── create-checkout.mjs  ← POST /api/create-checkout → session Stripe
-│       └── stripe-webhook.mjs   ← POST /api/stripe-webhook  → commande Printful
+│   ├── lib/                      ← 🔒 code SERVEUR uniquement
+│   │   ├── printful.mjs          ← catalogue, frais de port, commandes
+│   │   ├── sumup.mjs             ← création et vérification des paiements
+│   │   ├── courriel.mjs          ← envoi des e-mails (Brevo)
+│   │   ├── messages.mjs          ← texte des e-mails
+│   │   ├── commande.mjs          ← le cœur : valider, vérifier, transmettre
+│   │   ├── retractation.mjs      ← déclarations de rétractation
+│   │   ├── magasin.mjs           ← stockage des commandes en attente
+│   │   ├── site.mjs              ← adresse publique du site
+│   │   └── guard.mjs             ← validation et limites d'appels
+│   ├── functions/
+│   │   ├── get-products.mjs      ← GET  /api/get-products     catalogue
+│   │   ├── shipping-quote.mjs    ← POST /api/shipping-quote   frais de port
+│   │   ├── create-checkout.mjs   ← POST /api/create-checkout  paiement SumUp
+│   │   ├── sumup-webhook.mjs     ← POST /api/sumup-webhook    signal de SumUp
+│   │   ├── order-status.mjs      ← GET  /api/order-status     page de retour
+│   │   ├── reconcile-orders.mjs  ← planifiée, toutes les 10 minutes
+│   │   ├── withdraw.mjs          ← POST /api/withdraw         rétractation
+│   │   └── shop-check.mjs        ← GET  /api/shop-check       tout est prêt ?
+│   └── shop.test.mjs             ← tests de la boutique
 │
-├── boutique.html                ← page boutique (grille vide au chargement)
-├── merci.html                   ← page de retour après paiement réussi
-├── js/
-│   └── shop.js                  ← charge le catalogue, panier, redirection Stripe
-└── css/style.css                ← styles des fiches produit
+├── boutique.html + js/shop.js    ← catalogue, panier, adresse, récapitulatif
+├── merci.html + js/merci.js      ← page de retour après paiement
+├── cgv.html                      ← conditions générales de vente
+└── retractation.html             ← « Renoncer au contrat ici »
 ```
-
-**Le navigateur ne connaît que deux URL** : `/api/get-products` et
-`/api/create-checkout`. Il ne voit jamais `api.printful.com`, ni aucune clé.
 
 ### Le trajet d'une commande
 
 ```
-Visiteur                 Netlify (serveur)              Printful / Stripe
+Client                    Netlify (serveur)                 Printful / SumUp
    │
-   │ ouvre boutique.html
-   ├──── GET /api/get-products ───────►  get-products.mjs
-   │                                     │ clé Printful (env)
-   │                                     ├──► GET api.printful.com/store/products
-   │◄──── liste des produits (JSON) ─────┤     (mise en cache 10 min)
+   │ ouvre la boutique
+   ├── GET /api/get-products ──────►  lit le catalogue ──────► Printful
    │
-   │ clique « Commander »
-   ├──── POST /api/create-checkout ───►  create-checkout.mjs
-   │                                     │ recalcule les prix chez Printful
-   │                                     ├──► crée une session Stripe Checkout
-   │◄──── url de paiement ───────────────┤
+   │ remplit son adresse
+   ├── POST /api/shipping-quote ───►  relit les prix,
+   │◄── sous-total + frais de port ─  demande le port ───────► Printful
    │
-   ├──── paie sur checkout.stripe.com ──────────────►  Stripe
-   │                                                     │
-   │                                     stripe-webhook.mjs ◄── « paiement validé »
-   │                                     │ vérifie la signature
-   │                                     ├──► POST api.printful.com/orders
-   │◄──── redirigé vers /merci.html
+   │ accepte les CGV, clique « Commander et payer »
+   ├── POST /api/create-checkout ──►  recalcule TOUT,
+   │                                  crée le paiement ──────► SumUp
+   │◄── adresse de la page SumUp ───  garde la commande en attente
+   │
+   ├── paie sur la page de SumUp ────────────────────────────► SumUp
+   │                                                             │
+   │                                  /api/sumup-webhook ◄── « ça a changé »
+   │                                  redemande à SumUp : payé ? ──► SumUp
+   │                                  si oui : e-mail au client,
+   │                                  commande ──────────────► Printful
+   │◄── bouton « retour au site » → merci.html
 ```
 
-Point clé : **la commande Printful n'est créée que par le webhook Stripe**,
-c'est-à-dire uniquement après un paiement réellement encaissé. Un visiteur
-ne peut pas déclencher une impression sans payer.
+Trois points à retenir :
+
+1. **Le navigateur n'envoie jamais de prix.** Il envoie des identifiants, des
+   quantités et une adresse. Les montants sont recalculés sur le serveur.
+2. **Une commande ne part chez Printful qu'après un paiement vérifié auprès de
+   SumUp.** Le message que SumUp envoie au site n'est pas signé : il ne prouve
+   rien. Le site s'en sert comme d'un signal et va lui-même demander à SumUp si
+   le paiement est encaissé, pour quel montant et pour quelle commande.
+3. **Rien ne repose sur le retour du client.** Après le paiement, SumUp affiche
+   sa propre page de succès et ne ramène pas le client sur le site. Trois
+   chemins déclenchent donc la même vérification : le signal de SumUp, la page
+   de retour, et un passage automatique toutes les 10 minutes. Un paiement
+   encaissé finit toujours par devenir une commande.
 
 ---
 
 ## 2. Créer un jeton privé Printful
 
 1. Allez sur **https://developers.printful.com/tokens**
-2. **Révoquez** (poubelle) l'ancien jeton s'il existe.
-3. **Add token** :
+2. **Add token** :
    - **Name** : `chemin-vert-netlify`
-   - **Access level** : **Store** → sélectionnez votre boutique *Chemin Vert*
-   - **Scopes** :
-     - `Orders` → **Read & Write** (créer les commandes)
-     - `Sync products` → **Read** (lire le catalogue)
-     - laissez le reste décoché
+   - **Access level** : **Store**, puis sélectionnez votre boutique
+   - **Scopes** : `Orders` en **Read & Write**, `Sync products` en **Read**
    - **Expiration** : la plus longue proposée
-4. Copiez le jeton (il commence par `smk_`).
-   **Il n'est affiché qu'une seule fois.** Rangez-le dans un gestionnaire de
-   mots de passe, pas dans un mail.
+3. Copiez le jeton (il commence par `smk_`). **Il n'est affiché qu'une fois.**
 
 > ℹ️ Les jetons Printful **expirent**. Notez la date dans votre agenda : le
 > jour où la boutique affichera « la boutique ouvre bientôt » sans raison,
-> c'est probablement le jeton. Il suffira d'en créer un nouveau et de mettre
-> à jour la variable dans Netlify.
+> c'est probablement le jeton.
 
-Vos produits doivent être **synchronisés** dans Printful (onglet *Stores* →
-votre boutique) avec un **prix de vente** renseigné : c'est ce prix que le
-site affiche et facture.
+Dans Printful, vérifiez aussi :
 
----
-
-## 3. Créer le compte Stripe et récupérer les clés
-
-1. Créez un compte sur **https://dashboard.stripe.com**
-2. Renseignez les informations de l'association (nécessaire pour encaisser
-   réellement ; en attendant, le **mode test** fonctionne tout de suite).
-3. Restez en **mode test** pour commencer : l'interrupteur *Test mode* en
-   haut à droite du tableau de bord.
-4. **Developers → API keys** → copiez la **Secret key** :
-   - mode test : `sk_test_...`
-   - production : `sk_live_...`
-
-> Ne copiez pas la « Publishable key » : ce site n'en a pas besoin, tout se
-> passe côté serveur.
+- **Stores** : vos produits sont synchronisés, avec un **prix de vente**.
+  C'est ce prix, TVA comprise, que le site affiche et encaisse ;
+- **Billing** : un moyen de paiement est enregistré, sinon aucune commande ne
+  part en fabrication, et le numéro de TVA de la société est renseigné.
 
 ---
 
-## 4. Déployer sur Netlify
+## 3. Créer la clé SumUp
 
-GitHub Pages ne sait pas exécuter de code serveur : il faut Netlify (offre
-gratuite suffisante).
+1. Connectez-vous à SumUp, puis ouvrez **https://me.sumup.com/settings/api-keys**
+   (dans les menus : *Paramètres*, rubrique *Développeurs*, *Clés API*).
+2. Cliquez sur **Créer**, donnez un nom à la clé (`chemin-vert`), validez.
+3. Copiez la clé. **Elle n'est affichée qu'une fois.**
 
-1. **https://app.netlify.com** → *Sign up* avec votre compte GitHub.
-2. **Add new site → Import an existing project → GitHub**.
-3. Choisissez le dépôt `chemin-vert`, branche `main`.
-4. Réglages de build — laissez tout **vide** :
-   - *Build command* : (vide)
-   - *Publish directory* : `.`
-   - *Functions directory* : `netlify/functions` (déjà dans `netlify.toml`)
-5. **Deploy**. Netlify vous donne une adresse type
-   `https://chemin-vert-xyz.netlify.app`.
-6. *Site configuration → Site details → Change site name* pour la simplifier.
+> ⚠️ La bonne clé commence par **`sup_sk_`** (clé secrète). La page affiche par
+> défaut une clé publique, en `sup_pk_` : elle ne permet pas d'encaisser. Les
+> confondre est l'erreur la plus fréquente.
 
-> ✅ **Déjà fait** : le site existe et s'appelle **`cheminvert1.netlify.app`**.
-> C'est cette adresse qui est reprise partout dans la suite du guide.
+**Identifiant marchand** : un code du type `MXXXXXXX`, visible dans votre profil
+SumUp. Il est facultatif si votre clé ne donne accès qu'à un seul compte : le
+site le retrouve alors tout seul.
 
-Plus tard, pour votre vrai nom de domaine : *Domain management → Add a
-domain*. Le HTTPS est automatique et gratuit.
+**Paiement en ligne** : certains comptes SumUp n'acceptent que les paiements par
+terminal. La page de contrôle (étape 9) vous le dira. Si c'est le cas, demandez
+au support SumUp d'activer les paiements en ligne.
 
 ---
 
-## 5. Où configurer les variables d'environnement ⭐
+## 4. Créer le compte Brevo
+
+Sans service d'envoi, le site ne peut écrire à personne. Or deux e-mails sont
+obligatoires : la **confirmation de commande**, et l'**accusé de réception** d'une
+rétractation faite en ligne (obligation en vigueur depuis le 19 juin 2026).
+
+1. Créez un compte gratuit sur **https://www.brevo.com** (300 e-mails par jour).
+2. **Expéditeurs, domaines et IP dédiées**, onglet **Expéditeurs**, **Ajouter un
+   expéditeur** : nom `Chemin Vert`, adresse `contact@cheminvert.org`. Validez le
+   code reçu par e-mail.
+3. **SMTP et API**, onglet **Clés API**, **Générer une nouvelle clé**. Copiez-la :
+   elle commence par `xkeysib-`.
+
+Recommandé ensuite, pour que les messages n'arrivent pas en indésirables : dans
+le même écran, onglet **Domaines**, ajoutez `cheminvert.org`. Brevo affiche
+quelques enregistrements à recopier dans la zone DNS du domaine, chez OVH.
+
+---
+
+## 5. Les variables d'environnement dans Netlify ⭐
 
 **C'est l'étape la plus importante.**
 
-Dans Netlify :
+> Netlify, votre site, **Environment variables**, **Add a variable**,
+> *Add a single variable*
 
-> **Site configuration** → **Environment variables** → **Add a variable** →
-> *Add a single variable* → laissez « **Same value for all deploy contexts** »
+| Clé | Valeur | Obligatoire | Secrète |
+|---|---|---|---|
+| `PRINTFUL_API_KEY` | le jeton `smk_...` de l'étape 2 | **oui** | oui |
+| `SUMUP_API_KEY` | la clé `sup_sk_...` de l'étape 3 | **oui** | oui |
+| `BREVO_API_KEY` | la clé `xkeysib-...` de l'étape 4 | **oui** | oui |
+| `SUMUP_MERCHANT_CODE` | l'identifiant marchand `M...` | si plusieurs comptes | non |
+| `PRINTFUL_AUTO_CONFIRM` | `false` | recommandé | non |
+| `ALLOWED_COUNTRIES` | `FR` (ou `FR,BE,LU`) | optionnel | non |
+| `SHIPPING_MARKUP_PERCENT` | `20` (voir étape 7) | optionnel | non |
+| `SHIPPING_FLAT_CENTS` | `450`, port de secours | optionnel | non |
+| `MAIL_FROM` / `MAIL_ADMIN` | `contact@cheminvert.org` par défaut | optionnel | non |
+| `SITE_URL` | `https://cheminvert.org` | optionnel | non |
 
-Ajoutez ces variables, une par une :
+Pour les clés secrètes, cochez **Contains secret values**. Netlify ne renseigne
+alors que *Production* et *Deploy Previews* : c'est suffisant, laissez les
+autres lignes vides.
 
-| Clé | Valeur | Obligatoire |
-|---|---|---|
-| `PRINTFUL_API_KEY` | le jeton `smk_...` de l'étape 2 | **oui** |
-| `STRIPE_SECRET_KEY` | `sk_test_...` puis `sk_live_...` | **oui** |
-| `STRIPE_WEBHOOK_SECRET` | `whsec_...` (étape 6, à faire après) | **oui** |
-| `SITE_URL` | `https://cheminvert1.netlify.app` (sans `/` final) | **oui** |
-| `PRINTFUL_AUTO_CONFIRM` | `false` | recommandé |
-| `SHIPPING_FLAT_CENTS` | `450` — port de secours si Printful est injoignable | optionnel |
-| `ALLOWED_COUNTRIES` | `FR` (ou `FR,BE,CH,LU`) | optionnel |
-
-⚠️ **Après avoir ajouté ou modifié une variable, il faut redéployer** :
-*Deploys → Trigger deploy → **Clear cache and deploy site***.
-Les fonctions ne relisent pas les variables toutes seules.
-
-Dans le formulaire Netlify : cochez **« Contains secret values »** pour les
-trois clés (Printful, Stripe, webhook), laissez **All scopes**, et gardez
-**« Same value for all deploy contexts »**. La case « secret » ne change rien
-au fonctionnement : elle empêche seulement de relire la valeur ensuite dans
-l'interface.
-
-Ces valeurs restent chez Netlify. Elles ne sont **jamais** envoyées au
-navigateur, jamais écrites dans le dépôt Git. Le fichier `.env.example`
-présent dans le dépôt ne sert que de mémo : il ne contient aucune vraie clé.
-
-Pour tester en local (facultatif) : `npm i -g netlify-cli`, créez un fichier
-`.env` à la racine sur le modèle de `.env.example`, puis `netlify dev`.
-Le `.gitignore` empêche `.env` de partir sur GitHub.
+⚠️ **Une variable ajoutée ou modifiée n'est prise en compte qu'au déploiement
+suivant** : *Deploys*, *Trigger deploy*. Les fonctions ne relisent pas les
+variables toutes seules.
 
 ---
 
-## 6. Brancher le webhook Stripe
+## 6. Ce que le site vérifie à chaque commande
 
-C'est le mécanisme qui prévient votre site qu'un paiement a été encaissé.
-**Sans lui, aucune commande n'est transmise à Printful.**
+Au moment du devis, puis une seconde fois au moment du paiement, le serveur :
 
-1. Stripe → **Developers → Webhooks → Add endpoint**
-2. **Endpoint URL** :
-   ```
-   https://cheminvert1.netlify.app/api/stripe-webhook
-   ```
-   (remplacez par votre adresse réelle)
-3. **Select events** → cochez exactement :
-   - `checkout.session.completed`
-   - `checkout.session.async_payment_succeeded`
-4. **Add endpoint**.
-5. Sur la page de l'endpoint : **Signing secret → Reveal**. Copiez le
-   `whsec_...` et mettez-le dans la variable `STRIPE_WEBHOOK_SECRET`
-   (étape 5), puis **redéployez**.
+1. relit chez Printful le **prix** de chaque article, et ignore tout prix
+   envoyé par le navigateur ;
+2. refuse un article qui n'existe plus, plafonne à 20 exemplaires par article
+   et 60 par panier ;
+3. vérifie l'**adresse** (champs remplis, pays ouvert à la vente) ;
+4. demande à Printful les **frais de port** pour cette adresse ;
+5. compare le total recalculé à celui que le client avait sous les yeux. S'ils
+   diffèrent, par exemple parce qu'un prix vient de changer, **aucun paiement
+   n'est créé** : le client voit le nouveau montant et doit confirmer de nouveau ;
+6. exige l'accord sur les **conditions générales de vente**.
 
-> Le secret de signature est **différent en test et en production**. Quand
-> vous passerez en live, il faudra recréer l'endpoint en mode live et
-> remplacer la variable.
+Une fois le paiement confirmé par SumUp, pour le bon montant et la bonne
+référence :
 
-Ce secret sert à vérifier que la notification vient bien de Stripe :
-n'importe qui peut appeler l'URL, seule une requête réellement signée par
-Stripe est acceptée. C'est ce qui empêche de commander gratuitement.
+- le client reçoit sa **confirmation par e-mail** (détail, adresse, délais,
+  lien « Renoncer au contrat ici ») ;
+- la commande est créée chez **Printful**, une seule fois ;
+- vous recevez un e-mail « Nouvelle commande » ;
+- le nom, l'adresse, l'e-mail et le téléphone du client sont **effacés du
+  site**. Ils restent chez Printful, qui en a besoin pour livrer.
+
+La référence d'une commande (`CV-` suivi de dix caractères) est la même chez
+SumUp (colonne référence) et chez Printful (*External ID*) : les deux tableaux
+de bord se recoupent à l'œil.
 
 ---
 
-## 7. Comment fonctionne le bouton d'achat (Stripe Checkout)
+## 7. Les frais de port
 
-Il n'y a **pas** de bouton Stripe à copier-coller depuis leur site : la
-session de paiement est créée par notre fonction, ce qui est plus sûr.
+Ils ne sont pas forfaitaires : le site demande à Printful ses tarifs pour le
+panier **et l'adresse** du client, puis les affiche avant le paiement, avec le
+délai estimé. Si Printful propose plusieurs modes (standard, express), le client
+choisit.
 
-Dans `boutique.html`, le bouton est simplement :
+**La majoration de 20 %.** Printful vous facture le transport hors taxes. Vous,
+vous reversez 20 % de TVA sur ce que vous encaissez du client. Sans rien
+ajouter, chaque colis vous coûterait donc un sixième de son port. Par défaut, le
+site ajoute 20 % au tarif Printful, ce qui rend l'opération neutre. Pour
+refacturer le tarif Printful tel quel, mettez `SHIPPING_MARKUP_PERCENT` à `0`.
 
-```html
-<button class="btn btn--primary btn--lg" id="cartCheckout">Commander</button>
-```
-
-`js/shop.js` envoie le contenu du panier à notre fonction, puis redirige :
-
-```js
-const res  = await fetch("/api/create-checkout", {
-  method : "POST",
-  headers: { "Content-Type": "application/json" },
-  body   : JSON.stringify({ items: [{ variantId: "4903", quantity: 2 }] })
-});
-const data = await res.json();
-window.location.href = data.url;   // → checkout.stripe.com
-```
-
-Le navigateur envoie **uniquement des identifiants et des quantités**.
-Il n'envoie **aucun prix**. Côté serveur, `create-checkout.mjs` :
-
-1. rappelle Printful pour obtenir le vrai prix de chaque variante,
-2. refuse la commande si une variante n'existe plus (`variant_unavailable`),
-3. limite à 20 exemplaires par ligne et 10 lignes,
-4. demande à Printful ses **frais de port réels** pour ce panier,
-5. crée la session Stripe avec **les prix recalculés**.
-
-C'est la protection essentielle : même en modifiant la page dans son
-navigateur, un visiteur ne peut pas s'offrir un sticker à 0,01 €.
-
-Après paiement, Stripe renvoie le client sur `merci.html` (`SITE_URL` +
-`/merci.html`) et prévient `stripe-webhook.mjs`, qui crée la commande
-Printful.
-
-### Les frais de port
-
-Ils ne sont pas forfaitaires : à chaque commande, le site demande à Printful
-ses tarifs pour le panier en cours, et propose au client les modes de livraison
-réels (économique, express…) avec leur prix et leur délai.
-
-Une limite technique subsiste, imposée par Stripe : il exige les frais de port
-**avant** que le client saisisse son adresse. Le calcul se fait donc au niveau
-du **pays**, ce qui est exact pour la France métropolitaine. Une livraison en
-outre-mer peut coûter un peu plus cher à Printful que ce qui a été facturé.
-
-Si plusieurs pays sont ouverts dans `ALLOWED_COUNTRIES`, le site retient le
-tarif **le plus élevé** de chaque service : mieux vaut surfacturer de quelques
-centimes que vendre à perte.
-
-Et si Printful est momentanément injoignable, le forfait
-`SHIPPING_FLAT_CENTS` prend le relais — une commande n'est jamais bloquée par
-le calcul du port.
+**Si Printful est injoignable**, le forfait `SHIPPING_FLAT_CENTS` (4,50 € par
+défaut) prend le relais : une panne passagère du calcul ne ferme pas la
+boutique. **Si Printful refuse la destination**, le client est prévenu que la
+livraison n'est pas possible, et rien n'est facturé.
 
 ---
 
@@ -290,102 +261,140 @@ le calcul du port.
 
 Il n'y a **rien à modifier dans le code** pour ajouter ou changer un produit :
 
-1. Vous créez / modifiez / synchronisez le produit dans Printful ;
+1. vous créez, modifiez ou synchronisez le produit dans Printful ;
 2. vous vérifiez qu'il a bien un prix de vente ;
-3. le site se met à jour **en 10 minutes maximum** (durée du cache serveur),
-   puis jusqu'à 1 minute de plus pour un visiteur qui a la page déjà ouverte.
-
-Se met à jour automatiquement :
+3. le site se met à jour **en 10 minutes maximum**.
 
 | Ce que vous changez dans Printful | Effet sur le site |
 |---|---|
 | Nouveau produit synchronisé | il apparaît dans la grille |
-| Prix de vente modifié | nouveau prix affiché **et facturé** |
-| Nouvelle taille / variante | elle apparaît dans le sélecteur |
+| Prix de vente modifié | nouveau prix affiché **et encaissé** |
+| Nouvelle taille ou variante | elle apparaît dans le sélecteur |
 | Visuel du produit changé | nouvelle image |
 | Produit supprimé ou *ignored* | il disparaît de la boutique |
-| Variante en rupture (statut ≠ *active*) | elle disparaît du sélecteur |
 
-Le prix est relu chez Printful **au moment du paiement** aussi : il est donc
-impossible qu'un client paie un ancien prix resté affiché dans son navigateur.
-Si un article disparaît du catalogue, il est retiré silencieusement des paniers
-en cours.
+Le **nom** du produit s'affiche tel qu'il est écrit dans Printful, pour tous
+les visiteurs : il n'est pas traduit dans les 7 langues du site.
 
-**Ne se met pas à jour automatiquement** : le **nom** du produit s'affiche tel
-qu'il est écrit dans Printful, dans cette langue-là, pour tous les visiteurs —
-il n'est pas traduit dans les 7 langues du site (seuls les textes du site le
-sont). Écrivez donc des noms courts et compréhensibles, ou dites-moi si vous
-voulez une table de traduction des noms de produits.
-
-**Forcer un rafraîchissement immédiat** : *Deploys → Trigger deploy* dans
-Netlify. Le cache est marqué avec l'identifiant du déploiement, donc chaque
-déploiement repart d'un catalogue neuf.
-
-Le cache existe pour deux raisons : ne pas saturer le quota Printful
-(120 requêtes/minute) et pouvoir continuer à afficher la dernière version
-connue si Printful est momentanément injoignable. Dans ce cas la boutique reste
-en ligne et vendable, simplement figée jusqu'au retour de Printful.
+**Forcer un rafraîchissement immédiat** : *Deploys*, *Trigger deploy* dans
+Netlify. Chaque déploiement repart d'un catalogue neuf.
 
 Si le catalogue est vide ou injoignable et qu'aucune version connue n'existe,
-la page affiche le bandeau « La boutique ouvre bientôt » au lieu d'une page
-cassée.
+la page affiche « La boutique ouvre bientôt » au lieu d'une page cassée.
 
 ---
 
-## 9. Recette : votre première commande de test
+## 9. Essayer, puis ouvrir
 
-Avec les clés **de test** (`sk_test_`, webhook en mode test) :
+### a. La page de contrôle
 
-1. Ouvrez `https://cheminvert1.netlify.app/boutique.html` — les produits
-   Printful doivent s'afficher avec leurs vraies photos et leurs vrais prix.
-2. Ajoutez un article, cliquez **Commander**.
-3. Sur Stripe, payez avec la carte de test :
-   - numéro **`4242 4242 4242 4242`**
-   - date : n'importe quelle date future — CVC : n'importe quels 3 chiffres
-   - adresse : une vraie adresse française
-4. Vous devez arriver sur la page **Merci**, panier vidé.
-5. Vérifiez dans **Stripe → Payments** : paiement `Succeeded`.
-6. Vérifiez dans **Stripe → Webhooks → votre endpoint** : la ligne doit être
-   en `200 OK` (si elle est en rouge, le `whsec_` est faux ou le redéploiement
-   n'a pas été fait).
-7. Vérifiez dans **Printful → Orders** : une commande en **Draft** vous
-   attend. Ouvrez-la, vérifiez l'adresse, puis **Confirm** pour lancer la
-   production.
+Ouvrez **`https://cheminvert.org/api/shop-check`**. Elle dit, sans montrer aucun
+secret, ce qui est prêt :
 
-Quand tout est vert, passez en production :
-- Stripe : quitter *Test mode*, recréer le webhook en live,
-- Netlify : remplacer `STRIPE_SECRET_KEY` par `sk_live_...` et
-  `STRIPE_WEBHOOK_SECRET` par le nouveau `whsec_...`,
-- **redéployer**.
+```json
+{ "ready": true,
+  "sumup":    { "key": "ok", "merchant": "ok", "onlinePayments": "ok" },
+  "printful": { "key": "ok", "products": 2, "shipping": "ok" },
+  "storage":  "ok",
+  "mail":     "ok" }
+```
+
+| Ce que vous lisez | Ce que cela veut dire |
+|---|---|
+| `sumup.key: "missing"` | `SUMUP_API_KEY` absente, ou pas redéployé |
+| `sumup.key: "public_key"` | vous avez collé la clé `sup_pk_` au lieu de `sup_sk_` |
+| `sumup.key: "refused"` | clé invalide ou révoquée |
+| `sumup.merchant: "mismatch"` | `SUMUP_MERCHANT_CODE` ne correspond pas à la clé |
+| `sumup.merchant: "ambiguous"` | plusieurs comptes : renseignez `SUMUP_MERCHANT_CODE` |
+| `sumup.onlinePayments: "none"` | le paiement en ligne n'est pas activé chez SumUp |
+| `printful.key: "refused"` | jeton Printful invalide ou expiré |
+| `printful.products: 0` | aucun produit synchronisé avec un prix |
+| `mail: "missing"` | `BREVO_API_KEY` absente, ou pas redéployé |
+| `mail: "refused"` | clé Brevo invalide |
+| `mail: "sender_unknown"` | `contact@cheminvert.org` n'est pas déclaré comme expéditeur dans Brevo |
+| `mail: "sender_not_validated"` | l'expéditeur existe, mais le code de validation n'a pas été saisi |
+
+### b. Une vraie commande, boutique encore fermée
+
+Tant que `SHOP_ENABLED` vaut `false` dans `config.js`, la boutique est absente
+du menu. Elle reste utilisable à l'adresse
+**`https://cheminvert.org/boutique.html?apercu=1`** : c'est le mode aperçu, fait
+pour essayer avant d'ouvrir. En cas d'échec, il affiche entre parenthèses la
+cause technique.
+
+1. Ajoutez un article, remplissez votre propre adresse, vérifiez le total.
+2. Payez avec votre carte : c'est un vrai paiement.
+3. Vous devez recevoir l'e-mail de confirmation, et l'e-mail « Nouvelle
+   commande » sur `contact@cheminvert.org`.
+4. Dans **Printful**, *Orders* : une commande en **Draft** porte la même
+   référence. Supprimez-la si c'était un simple essai.
+5. Dans **SumUp** : le paiement apparaît. Remboursez-le depuis le tableau de
+   bord si c'était un simple essai.
+
+Sans dépenser un centime : SumUp propose un **compte bac à sable**
+(https://me.sumup.com/settings/developer?tab=sandboxes). Créez-y une clé,
+mettez-la dans `SUMUP_API_KEY`, payez avec la carte de test
+`4200 0000 0000 0091`. Pensez à remettre la vraie clé ensuite.
+
+Vous pouvez aussi faire cet essai sur l'**aperçu d'une pull request** (l'adresse
+en `deploy-preview-...netlify.app` que Netlify crée pour chaque pull request) :
+le site y reste en circuit fermé, sans toucher à la production.
+
+### c. Ouvrir au public
+
+Dans `config.js`, passez `SHOP_ENABLED` à `true`. Le lien « Boutique » apparaît
+dans le menu, et « Conditions générales de vente » et « Renoncer au contrat
+ici » dans le pied de page.
+
+Avant cela, complétez les trois repères jaunes des pages légales : le capital
+social, un numéro de téléphone, et le médiateur de la consommation.
 
 ### Brouillon ou confirmation automatique ?
 
-- `PRINTFUL_AUTO_CONFIRM=false` (**recommandé au début**) : la commande
-  arrive en brouillon dans Printful. Rien n'est imprimé, rien n'est débité
-  tant que vous n'avez pas cliqué *Confirm*. Vous gardez le contrôle.
-- `PRINTFUL_AUTO_CONFIRM=true` : Printful lance la production et débite
-  votre moyen de paiement Printful automatiquement. Ne passez à `true`
-  qu'une fois plusieurs commandes réelles validées à la main.
-
-Dans les deux cas, pensez à enregistrer un moyen de paiement dans
-**Printful → Billing**, sinon les commandes resteront bloquées.
+- `PRINTFUL_AUTO_CONFIRM=false` (**recommandé au début**) : la commande arrive
+  en brouillon dans Printful. Rien n'est fabriqué ni débité tant que vous
+  n'avez pas cliqué *Confirm*.
+- `PRINTFUL_AUTO_CONFIRM=true` : Printful lance la fabrication et débite votre
+  moyen de paiement tout seul. À n'activer qu'après plusieurs commandes réelles
+  validées à la main.
 
 ---
 
-## 10. En cas de problème
+## 10. Au quotidien, et en cas de problème
+
+**À chaque e-mail « Nouvelle commande »** : ouvrez Printful, vérifiez le
+brouillon, cliquez *Confirm*.
+
+**À chaque e-mail « Rétractation reçue »** : répondez au client pour lui donner
+l'adresse de retour, puis remboursez-le depuis SumUp, commande et port standard
+compris, au plus tard 14 jours après sa demande. Vous pouvez attendre le retour
+des articles ou une preuve d'expédition.
+
+**À chaque e-mail « À TRAITER »** : une commande a été payée mais Printful la
+refuse. Le message dit pourquoi. Le site réessaie tout seul toutes les
+10 minutes pendant une demi-journée, puis s'arrête et vous laisse la main :
+créez la commande à la main dans Printful, ou remboursez depuis SumUp.
 
 | Symptôme | Cause la plus probable |
 |---|---|
-| « La boutique ouvre bientôt » alors qu'il y a des produits | `PRINTFUL_API_KEY` absente, expirée, ou pas redéployée |
-| Erreur au clic sur *Commander* | `STRIPE_SECRET_KEY` absente ou invalide |
-| Paiement OK mais rien dans Printful | webhook non créé, mauvais `whsec_`, ou pas de redéploiement |
-| Webhook en rouge dans Stripe | `STRIPE_WEBHOOK_SECRET` ne correspond pas au mode (test/live) |
-| Commande Printful « on hold » | moyen de paiement manquant dans *Printful → Billing* |
-| Produit absent de la boutique | non synchronisé, ignoré, ou sans prix de vente dans Printful |
+| « La boutique ouvre bientôt » alors qu'il y a des produits | `SHOP_ENABLED` à `false`, ou jeton Printful absent ou expiré |
+| Message d'erreur au moment de payer | ouvrez `/api/shop-check`, la cause y est nommée |
+| Paiement visible dans SumUp, rien dans Printful après 15 minutes | moyen de paiement manquant dans *Printful, Billing*, ou produit retiré. Consultez l'e-mail « À TRAITER » |
+| Le client n'a pas reçu sa confirmation | `mail: "missing"` dans `/api/shop-check`, ou expéditeur non validé dans Brevo |
+| Frais de port toujours à 4,50 € | Printful ne répond pas au calcul : `printful.shipping` dans `/api/shop-check` |
+| Commande Printful « on hold » | moyen de paiement manquant dans *Printful, Billing* |
 
-Les journaux d'exécution sont dans **Netlify → Logs → Functions** :
-choisissez la fonction concernée, l'erreur y est datée et lisible. Les
-messages techniques n'apparaissent jamais côté visiteur.
+Les journaux d'exécution sont dans **Netlify, Logs, Functions**. Les lignes qui
+commencent par `[ALERTE COMMANDE]` signalent un paiement encaissé qui n'a pas
+pu devenir une commande. Les messages techniques n'apparaissent jamais côté
+visiteur.
+
+**Jouer les tests de la boutique** (aucun compte nécessaire, rien ne sort de la
+machine) :
+
+```bash
+npm ci && node netlify/shop.test.mjs
+```
 
 ---
 

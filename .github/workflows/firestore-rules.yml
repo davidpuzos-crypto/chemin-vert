@@ -1,4 +1,4 @@
-name: Règles Firestore et fonctions de signature
+name: Règles Firestore, signatures et boutique
 
 # Les règles sont la SEULE protection de la base : la clé Firebase du site est
 # publique par conception. Ce workflow garantit deux choses :
@@ -14,20 +14,18 @@ on:
       - "firebase/firestore.rules"
       - "firebase/rules.test.mjs"
       - "firebase.json"
-      - "netlify/lib/**"
-      - "netlify/functions/sign.mjs"
-      - "netlify/functions/unsubscribe.mjs"
-      - "netlify/functions.test.mjs"
+      - "netlify/**"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/firestore-rules.yml"
   pull_request:
     paths:
       - "firebase/firestore.rules"
       - "firebase/rules.test.mjs"
       - "firebase.json"
-      - "netlify/lib/**"
-      - "netlify/functions/sign.mjs"
-      - "netlify/functions/unsubscribe.mjs"
-      - "netlify/functions.test.mjs"
+      - "netlify/**"
+      - "package.json"
+      - "package-lock.json"
       # Le workflow lui-même : une modification de son environnement doit être
       # éprouvée par une pull request, pas découverte après la fusion.
       - ".github/workflows/firestore-rules.yml"
@@ -70,6 +68,12 @@ jobs:
           echo "node     : $(node -v)"
           echo "java     : $(java -version 2>&1 | head -1)"
           echo "firebase : $(npx firebase --version)"
+
+      # La boutique manipule de l'argent : ses tests tournent à chaque
+      # modification, avec de faux SumUp, Printful et Brevo. Aucun émulateur,
+      # aucun compte, rien ne sort du runner.
+      - name: Jouer les tests de la boutique
+        run: node netlify/shop.test.mjs
 
       # Les deux suites tournent sur le même émulateur : les règles ferment la
       # porte, les fonctions sont le seul chemin d'écriture qui reste. Vérifier

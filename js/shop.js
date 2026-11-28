@@ -2,8 +2,14 @@
    Chemin Vert — Boutique
    Le catalogue est chargé automatiquement depuis Printful via la fonction
    serverless /api/get-products (la clé API reste côté serveur).
-   Le paiement passe par Stripe Checkout : aucun numéro de carte ne transite
-   par ce site.
+
+   Le paiement passe par la page hébergée de SumUp : aucun numéro de carte ne
+   transite par ce site. SumUp ne demande ni adresse ni frais de port : c'est
+   donc le panier qui recueille l'adresse de livraison, affiche les frais de
+   port réels et le total, puis envoie le client payer.
+
+   Tous les montants affichés viennent du serveur, qui les relit dans
+   Printful. Ce fichier n'en calcule aucun de lui-même au moment de payer.
    ========================================================================== */
 
 (function () {
@@ -16,7 +22,22 @@
   const trust = document.getElementById("shopTrust");
   const fab = document.getElementById("cartFab");
   const CART_KEY = "cv_cart";
+  const CHECKOUT_KEY = "cv_checkout";      // adresse en cours de saisie (onglet)
+  const PENDING_KEY = "cv_pending_order";  // commande partie au paiement
   const MAX_QTY = 20;
+  const REF_RE = /^CV-[2-9A-HJ-NP-Z]{10}$/;
+
+  /* Boutique fermée au public (SHOP_ENABLED: false dans config.js) : elle
+     reste utilisable à l'adresse boutique.html?apercu=1, pour essayer un vrai
+     paiement avant l'ouverture. Le mode aperçu vaut pour l'onglet en cours. */
+  const SHOP_CLOSED = !!(window.CHEMIN_VERT_CONFIG && window.CHEMIN_VERT_CONFIG.SHOP_ENABLED === false);
+  const PREVIEW = (() => {
+    const demande = /[?&]apercu\b/.test(location.search);
+    try {
+      if (demande) sessionStorage.setItem("cv_apercu", "1");
+      return sessionStorage.getItem("cv_apercu") === "1";
+    } catch { return demande; }
+  })();
 
   /* ---------------- Utilitaires ---------------- */
   const t = (k) => (typeof I18nEngine !== "undefined" ? I18nEngine.get(k) : k);
@@ -33,6 +54,8 @@
   const saveCart = (c) => { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch {} };
 
   let CATALOG = [];
+  let COUNTRIES = ["FR"];   // pays de livraison ouverts, donnés par le serveur
+  let cartUI = null;        // renseigné par initCartUI()
   const variantById = new Map();
 
   /* ---------------- Message éphémère ---------------- */
@@ -44,7 +67,7 @@
     toastEl.classList.remove("show");
     toastEl.hidden = true;
   }
-  function toast(message) {
+  function toast(message, duree = 2200) {
     if (!toastEl) return;
     // Inutile — et gênant — quand le tiroir est ouvert : il recouvrirait le
     // bouton « Commander », alors que le panier affiche déjà la modification.
@@ -58,7 +81,7 @@
     toastTimer = setTimeout(() => {
       toastEl.classList.remove("show");
       setTimeout(() => { toastEl.hidden = true; }, 300);
-    }, 2200);
+    }, duree);
   }
 
   /* ---------------- Chargement du catalogue ---------------- */
@@ -87,11 +110,13 @@
   }
 
   async function loadCatalog() {
-    // Fermée : on n'appelle même pas Printful.
-    if (window.CHEMIN_VERT_CONFIG && window.CHEMIN_VERT_CONFIG.SHOP_ENABLED === false) {
+    // Fermée : on n'appelle même pas Printful (sauf en mode aperçu).
+    if (SHOP_CLOSED && !PREVIEW) {
       showClosed();
       return;
     }
+    const bandeau = document.getElementById("shopPreview");
+    if (bandeau) bandeau.hidden = !(SHOP_CLOSED && PREVIEW);
 
     skeletons(3);
     grid.setAttribute("aria-busy", "true");
@@ -101,6 +126,8 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       CATALOG = Array.isArray(data.products) ? data.products : [];
+      const pays = (Array.isArray(data.countries) ? data.countries : []).filter(c => /^[A-Z]{2}$/.test(c));
+      if (pays.length) COUNTRIES = pays;
     } catch (err) {
       console.warn("Boutique indisponible :", err.message);
       CATALOG = [];
@@ -122,6 +149,7 @@
     grid.classList.toggle("shop__grid--few", CATALOG.length < 3);
     renderProducts();
     renderCart();
+    cartUI?.refresh();
   }
 
   /* ---------------- Fiches produits ---------------- */
@@ -394,26 +422,354 @@
     productDialog.open();
   }
 
-  /* ---------------- Tiroir + commande ---------------- */
+  /* ---------------- Tiroir + commande ----------------
+     Trois étapes dans le même panneau :
+       "cart"     le panier
+       "address"  l'adresse de livraison
+       "review"   le récapitulatif : frais de port réels, total, CGV
+     Le bouton du bas avance d'une étape. À la dernière, il envoie le client
+     sur la page de paiement hébergée par SumUp. */
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;   // même règle que le serveur
+  const STATE_COUNTRIES = ["US", "CA", "AU"];
+  const FIELDS = ["name", "email", "line1", "line2", "zip", "city", "state", "country", "phone"];
+
   function initCartUI() {
     const drawer = document.getElementById("cart");
     const overlay = document.getElementById("cartOverlay");
     const itemsEl = document.getElementById("cartItems");
+    const form = document.getElementById("shipForm");
+    const review = document.getElementById("cartReview");
     const msgEl = document.getElementById("cartMsg");
     const checkout = document.getElementById("cartCheckout");
-    if (!drawer || !fab) return;
+    const label = document.getElementById("cartCheckoutLabel");
+    const backBtn = document.getElementById("cartBack");
+    const titleEl = document.getElementById("cartTitleText");
+    const countEl = document.getElementById("cartCount");
+    const cgvBox = document.getElementById("cgvBox");
+    if (!drawer || !fab || !form || !review) return;
 
     const { open, close } = makeDialog(drawer, [overlay]);
+    const field = (name) => form.elements[name];
 
-    fab.addEventListener("click", open);
+    let step = "cart";
+    let quote = null;    // dernier devis reçu du serveur
+    let shipId = null;   // mode de livraison choisi
+    let busy = false;
+
+    const say = (text = "") => { msgEl.textContent = text; };
+    const setBusy = (on) => {
+      busy = on;
+      checkout.classList.toggle("is-loading", on);
+      checkout.disabled = on;
+    };
+    /* data-i18n est mis à jour avec le texte : un changement de langue en
+       cours de commande retraduit donc le bon libellé. */
+    const setText = (el, key) => { el.dataset.i18n = key; el.textContent = t(key); };
+
+    /* ---------- Étapes ---------- */
+    function setStep(next, { focus = true } = {}) {
+      step = next;
+      drawer.dataset.step = next;
+      itemsEl.hidden = next !== "cart";
+      form.hidden = next !== "address";
+      review.hidden = next !== "review";
+      backBtn.hidden = next === "cart";
+      countEl.hidden = next !== "cart";
+      document.getElementById("cartSubtotalRow").hidden = next === "review";
+      document.getElementById("cartShipNote").hidden = next !== "cart";
+      document.getElementById("cartGrandRow").hidden = next !== "review";
+      document.getElementById("cgvRow").hidden = next !== "review";
+      setText(titleEl, { cart: "shop.cart", address: "shop.step_address", review: "shop.step_review" }[next]);
+      setText(label, { cart: "shop.checkout", address: "shop.to_review", review: "shop.pay" }[next]);
+      say("");
+
+      if (!focus || !drawer.classList.contains("open")) return;
+      requestAnimationFrame(() => {
+        if (next === "address") (FIELDS.map(field).find(el => el && el.required && !el.value) || field("name")).focus();
+        else if (next === "review") { review.scrollTop = 0; review.focus(); }
+        else checkout.focus();
+      });
+    }
+
+    /* ---------- Formulaire d'adresse ---------- */
+    function readForm() {
+      const a = {};
+      FIELDS.forEach(f => { a[f] = (field(f)?.value || "").trim(); });
+      if (!STATE_COUNTRIES.includes(a.country)) a.state = "";
+      return a;
+    }
+    /* L'adresse survit à un aller-retour vers la page de paiement, mais pas à
+       la fermeture de l'onglet : sessionStorage, jamais localStorage. */
+    const saveForm = () => { try { sessionStorage.setItem(CHECKOUT_KEY, JSON.stringify(readForm())); } catch {} };
+
+    function restoreForm() {
+      let saved = {};
+      try { saved = JSON.parse(sessionStorage.getItem(CHECKOUT_KEY)) || {}; } catch {}
+      FIELDS.forEach(f => {
+        if (f !== "country" && typeof saved[f] === "string" && field(f)) field(f).value = saved[f].slice(0, 254);
+      });
+      return typeof saved.country === "string" ? saved.country : "";
+    }
+
+    function toggleState() {
+      const need = STATE_COUNTRIES.includes(field("country").value);
+      document.getElementById("fieldState").hidden = !need;
+      field("state").required = need;
+    }
+
+    function fillCountries(wanted) {
+      const sel = field("country");
+      const current = wanted || sel.value;
+      let names = null;
+      try { names = new Intl.DisplayNames([I18nEngine.current], { type: "region" }); } catch {}
+      const list = COUNTRIES
+        .map(code => ({ code, name: (names && names.of(code)) || code }))
+        .sort((a, b) => a.name.localeCompare(b.name, I18nEngine.current));
+      sel.innerHTML = list.map(c => `<option value="${esc(c.code)}">${esc(c.name)}</option>`).join("");
+      sel.value = COUNTRIES.includes(current) ? current : (COUNTRIES.includes("FR") ? "FR" : COUNTRIES[0]);
+      toggleState();
+    }
+    const countryName = (code) => {
+      try { return new Intl.DisplayNames([I18nEngine.current], { type: "region" }).of(code) || code; }
+      catch { return code; }
+    };
+
+    function markFields(bad) {
+      FIELDS.forEach(f => {
+        const el = field(f);
+        if (!el) return;
+        const ko = bad.includes(f);
+        el.closest(".field")?.classList.toggle("field--err", ko);
+        if (ko) el.setAttribute("aria-invalid", "true");
+        else el.removeAttribute("aria-invalid");
+      });
+      if (bad.length) field(bad[0])?.focus();
+    }
+
+    /* Contrôle rapide côté navigateur, pour répondre sans attendre. Le serveur
+       refait le même contrôle : c'est lui qui fait foi. */
+    function checkForm(a) {
+      const bad = [];
+      if (a.name.length < 2) bad.push("name");
+      if (a.email.length < 6 || !EMAIL_RE.test(a.email) || a.email.includes("/")) bad.push("email");
+      if (a.line1.length < 3) bad.push("line1");
+      if (a.zip.length < 2) bad.push("zip");
+      if (!a.city) bad.push("city");
+      if (STATE_COUNTRIES.includes(a.country) && !/^[A-Za-z]{2,3}$/.test(a.state)) bad.push("state");
+      if (!a.country) bad.push("country");
+      if (a.phone && !/^[+0-9 ().-]{6,25}$/.test(a.phone)) bad.push("phone");
+      return bad;
+    }
+
+    /* ---------- Échanges avec le serveur ---------- */
+    const cartItems = () => getCart().map(l => ({ variantId: l.id, quantity: l.qty }));
+
+    async function api(path, body) {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    function explain(status, data) {
+      const e = data && data.error;
+      let text =
+        e === "variant_unavailable" ? t("shop.unavailable") :
+        e === "invalid_address" ? t("shop.err_fields") :
+        e === "shipping_unavailable" ? t("shop.err_shipping") :
+        e === "total_changed" ? t("shop.err_total") :
+        e === "cart_too_large" ? t("shop.err_large") :
+        e === "cgv_required" ? t("shop.cgv_required") :
+        e === "empty_cart" ? t("shop.cart_empty") :
+        (e === "rate_limited" || status === 429) ? t("shop.err_rate") :
+        t("shop.checkout_error");
+      // En aperçu, on montre aussi la cause technique : c'est ce qui permet de
+      // savoir quel réglage manque sans avoir accès aux journaux du serveur.
+      if (PREVIEW && e) text += ` (${e}${data.detail ? " : " + data.detail : ""})`;
+      return text;
+    }
+
+    /* Un article a disparu du catalogue : on recharge, le panier se nettoie. */
+    async function dropUnavailable() {
+      setStep("cart", { focus: false });
+      await loadCatalog();
+    }
+
+    /* ---------- Récapitulatif ---------- */
+    const selectedShip = () => quote.shipping.find(o => o.id === shipId) || quote.shipping[0];
+    const totalCents = () => quote.subtotalCents + selectedShip().cents;
+    const euros = (cents) => money(cents / 100, quote.currency);
+
+    const shipName = (o) =>
+      (o.id === "STANDARD" || o.id === "FLAT" || !o.name)
+        ? t("shop.ship_standard")
+        : (o.name.replace(/\s*\(.*$/, "").trim() || t("shop.ship_standard"));
+    const shipDelay = (o) =>
+      (o.minDays && o.maxDays && o.maxDays > o.minDays)
+        ? t("shop.ship_days").replace("{min}", o.minDays).replace("{max}", o.maxDays)
+        : "";
+
+    function renderTotals() {
+      document.getElementById("revSubtotal").textContent = euros(quote.subtotalCents);
+      document.getElementById("revShipping").textContent = euros(selectedShip().cents);
+      document.getElementById("revTotal").textContent = euros(totalCents());
+    }
+
+    function renderReview() {
+      if (!quote) return;
+      const a = readForm();
+
+      document.getElementById("reviewItems").innerHTML = quote.lines.map(l => {
+        const v = variantById.get(l.variantId);
+        const nom = v ? `${v.productName} · ${v.size}` : l.variantId;
+        return `<li><span>${l.quantity} × ${esc(nom)}</span><span>${euros(l.unitCents * l.quantity)}</span></li>`;
+      }).join("");
+
+      const lignes = [
+        a.name, a.line1, a.line2,
+        [a.zip, a.city].filter(Boolean).join(" "),
+        [a.state, countryName(a.country)].filter(Boolean).join(", "),
+        a.email
+      ].filter(Boolean);
+      document.getElementById("reviewAddress").innerHTML = lignes.map(esc).join("<br>");
+
+      const seul = quote.shipping.length === 1;
+      const box = document.getElementById("shipOptions");
+      box.innerHTML = quote.shipping.map(o => `
+        <label class="ship${o.id === shipId ? " is-checked" : ""}${seul ? " ship--single" : ""}">
+          <input type="radio" name="ship" value="${esc(o.id)}"${o.id === shipId ? " checked" : ""}${seul ? " hidden" : ""}>
+          <span class="ship__name">${esc(shipName(o))}${shipDelay(o) ? `<small>${esc(shipDelay(o))}</small>` : ""}</span>
+          <span class="ship__price">${euros(o.cents)}</span>
+        </label>`).join("");
+      box.querySelectorAll('input[name="ship"]').forEach(radio => {
+        radio.addEventListener("change", () => {
+          shipId = radio.value;
+          box.querySelectorAll(".ship").forEach(l => l.classList.toggle("is-checked", l.contains(radio)));
+          renderTotals();
+        });
+      });
+
+      renderTotals();
+    }
+
+    function applyQuote(q) {
+      quote = q;
+      if (!q.shipping.some(o => o.id === shipId)) shipId = q.shipping[0].id;
+      renderReview();
+    }
+
+    /* « J'ai lu et j'accepte les {cgv}. » : le lien est construit élément par
+       élément, jamais par concaténation de HTML. */
+    function renderCgv() {
+      const el = document.getElementById("cgvText");
+      const [avant, apres = ""] = t("shop.cgv_accept").split("{cgv}");
+      const lien = document.createElement("a");
+      lien.href = "cgv.html";
+      lien.target = "_blank";
+      lien.rel = "noopener";
+      lien.textContent = t("shop.cgv_link");
+      el.replaceChildren(avant, lien, apres);
+    }
+
+    /* ---------- Les deux actions qui appellent le serveur ---------- */
+    async function askQuote() {
+      const a = readForm();
+      const bad = checkForm(a);
+      markFields(bad);
+      if (bad.length) { say(t("shop.err_fields")); return; }
+      saveForm();
+
+      const { ok, status, data } = await api("/api/shipping-quote", { items: cartItems(), address: a });
+      if (ok && Array.isArray(data.shipping) && data.shipping.length) {
+        applyQuote(data);
+        setStep("review");
+        return;
+      }
+      if (data.error === "invalid_address" && Array.isArray(data.fields)) markFields(data.fields);
+      if (data.error === "variant_unavailable") await dropUnavailable();
+      say(explain(status, data));
+    }
+
+    /** Renvoie true si le navigateur part vers la page de paiement. */
+    async function pay() {
+      if (!cgvBox.checked) { say(t("shop.cgv_required")); cgvBox.focus(); return false; }
+
+      const { ok, status, data } = await api("/api/create-checkout", {
+        items: cartItems(),
+        address: readForm(),
+        shippingId: shipId,
+        // Le montant que le client a sous les yeux : le serveur refuse de
+        // créer le paiement s'il ne retrouve pas exactement le même.
+        expectedTotalCents: totalCents(),
+        cgv: true,
+        lang: I18nEngine.current
+      });
+
+      if (ok && typeof data.url === "string" && data.url.startsWith("https://")) {
+        // SumUp ne ramène pas le client sur le site de lui-même : on note la
+        // commande en cours pour vider le panier à sa prochaine visite.
+        try { localStorage.setItem(PENDING_KEY, JSON.stringify({ ref: data.reference, at: Date.now() })); } catch {}
+        window.location.href = data.url;
+        return true;
+      }
+
+      if (data.error === "total_changed" && data.quote?.shipping?.length) applyQuote(data.quote);
+      else if (data.error === "invalid_address") { setStep("address"); markFields(data.fields || []); }
+      else if (data.error === "variant_unavailable") await dropUnavailable();
+      say(explain(status, data));
+      return false;
+    }
+
+    async function advance() {
+      if (busy) return;
+      if (!getCart().length) { setStep("cart"); say(t("shop.cart_empty")); return; }
+      if (step === "cart") { setStep("address"); return; }
+
+      setBusy(true);
+      say("");
+      let parti = false;
+      try {
+        if (step === "address") await askQuote();
+        else parti = await pay();
+      } catch {
+        say(t("shop.checkout_error"));
+      }
+      if (!parti) setBusy(false);   // en route vers SumUp, le bouton reste inactif
+    }
+
+    /* ---------- Événements ---------- */
+    fab.addEventListener("click", () => {
+      if (!getCart().length) setStep("cart", { focus: false });
+      open();
+    });
     overlay.addEventListener("click", close);
     document.getElementById("cartClose")?.addEventListener("click", close);
+    backBtn.addEventListener("click", () => setStep(step === "review" ? "address" : "cart"));
+    document.getElementById("reviewEdit")?.addEventListener("click", () => setStep("address"));
+    checkout.addEventListener("click", advance);
 
-    itemsEl?.addEventListener("click", e => {
+    form.addEventListener("submit", e => { e.preventDefault(); advance(); });
+    form.addEventListener("keydown", e => {
+      if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); advance(); }
+    });
+    form.addEventListener("input", e => {
+      e.target.closest(".field")?.classList.remove("field--err");
+      e.target.removeAttribute?.("aria-invalid");
+      // Dernier champ corrigé : le message d'erreur n'a plus lieu d'être.
+      if (!form.querySelector(".field--err")) say("");
+      saveForm();
+    });
+    field("country").addEventListener("change", () => { toggleState(); saveForm(); });
+    cgvBox.addEventListener("change", () => { if (cgvBox.checked) say(""); });
+
+    itemsEl.addEventListener("click", e => {
       if (e.target.closest("#cartContinue")) { close(); return; }
       const btn = e.target.closest("[data-act]");
       if (!btn) return;
-      let c = getCart();
+      const c = getCart();
       const line = c.find(l => l.id === btn.dataset.id);
       if (!line) return;
       if (btn.dataset.act === "inc") line.qty = clamp(line.qty + 1);
@@ -421,40 +777,67 @@
       else if (btn.dataset.act === "rm") line.qty = 0;
       saveCart(c.filter(l => l.qty > 0));
       renderCart();
+      say("");
     });
 
-    checkout?.addEventListener("click", async () => {
-      const c = getCart();
-      if (!c.length) { msgEl.textContent = t("shop.cart_empty"); return; }
+    /* Retour arrière depuis la page de paiement : le navigateur peut ressortir
+       la page telle qu'il l'avait laissée, bouton inactif compris. */
+    window.addEventListener("pageshow", e => {
+      if (!e.persisted) return;
+      setBusy(false);
+      checkPendingOrder();
+    });
 
-      checkout.classList.add("is-loading");
-      checkout.disabled = true;
-      msgEl.textContent = "";
-      try {
-        const res = await fetch("/api/create-checkout", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items: c.map(l => ({ variantId: l.id, quantity: l.qty })) })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.url) {
-          window.location.href = data.url;   // redirection vers Stripe Checkout
-          return;                            // on laisse le bouton désactivé
-        }
-        msgEl.textContent = data.error === "variant_unavailable"
-          ? t("shop.unavailable")
-          : t("shop.checkout_error");
-      } catch {
-        msgEl.textContent = t("shop.checkout_error");
+    fillCountries(restoreForm());
+    renderCgv();
+    setStep("cart", { focus: false });
+
+    cartUI = {
+      /* Catalogue (re)chargé ou langue changée : pays, libellés et montants. */
+      refresh() {
+        fillCountries();
+        renderCgv();
+        if (!getCart().length && step !== "cart") setStep("cart", { focus: false });
+        if (step === "review") renderReview();
       }
-      checkout.classList.remove("is-loading");
-      checkout.disabled = false;
-    });
+    };
+  }
+
+  /* ---------------- Commande partie au paiement ----------------
+     Après un paiement, SumUp affiche sa propre page de succès : le client
+     n'est pas ramené ici automatiquement. À sa visite suivante, on demande
+     donc au serveur où en est sa dernière commande, et on vide le panier si
+     elle est payée. */
+  async function checkPendingOrder() {
+    let p = null;
+    try { p = JSON.parse(localStorage.getItem(PENDING_KEY)); } catch {}
+    const oublier = () => { try { localStorage.removeItem(PENDING_KEY); } catch {} };
+    if (!p || !REF_RE.test(p.ref || "")) { if (p) oublier(); return; }
+
+    try {
+      const res = await fetch("/api/order-status?ref=" + encodeURIComponent(p.ref));
+      const data = await res.json();
+      if (data.status === "paid") {
+        oublier();
+        try { localStorage.removeItem(CART_KEY); sessionStorage.removeItem(CHECKOUT_KEY); } catch {}
+        renderCart();
+        cartUI?.refresh();
+        toast(t("shop.order_confirmed").replace("{ref}", p.ref), 7000);
+      } else if (data.status === "unknown" || Date.now() - (Number(p.at) || 0) > 2 * 60 * 60 * 1000) {
+        // La page de paiement a expiré depuis longtemps : plus rien à suivre.
+        oublier();
+      }
+    } catch { /* réseau indisponible : on réessaiera à la prochaine visite */ }
   }
 
   /* ---------------- Démarrage ---------------- */
   initProductModal();
   initCartUI();
-  loadCatalog();
-  document.addEventListener("langchange", () => { if (CATALOG.length) { renderProducts(); renderCart(); } });
+  loadCatalog().then(checkPendingOrder);
+  document.addEventListener("langchange", () => {
+    if (!CATALOG.length) return;
+    renderProducts();
+    renderCart();
+    cartUI?.refresh();
+  });
 })();

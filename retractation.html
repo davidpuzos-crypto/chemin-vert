@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Renoncer au contrat — Chemin Vert</title>
+  <meta name="description" content="Renoncer à une commande passée dans la boutique du Chemin Vert : droit de rétractation de 14 jours, en ligne, avec accusé de réception." />
+  <meta name="theme-color" content="#14713c" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2314713c'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&family=Jost:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+<!-- Partage social et indexation -->
+  <!-- Ces valeurs sont celles que lisent Google et les robots des réseaux
+       sociaux : ils n'exécutent pas le JavaScript, donc le moteur i18n ne les
+       remplace que pour le visiteur, sans effet sur l'indexation. -->
+  <link rel="canonical" href="https://cheminvert.org/retractation.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Chemin Vert" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:url" content="https://cheminvert.org/retractation.html" />
+  <meta property="og:title" content="Renoncer au contrat — Chemin Vert" />
+  <meta property="og:description" content="Renoncer à une commande passée dans la boutique du Chemin Vert : droit de rétractation de 14 jours, en ligne, avec accusé de réception." />
+  <meta property="og:image" content="https://cheminvert.org/assets/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Chemin Vert — Reprenons le chemin des valeurs qui nous unissent" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Renoncer au contrat — Chemin Vert" />
+  <meta name="twitter:description" content="Renoncer à une commande passée dans la boutique du Chemin Vert : droit de rétractation de 14 jours, en ligne, avec accusé de réception." />
+  <meta name="twitter:image" content="https://cheminvert.org/assets/og-image.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="legal" data-title-key="wd.title">
+  <div class="bg-aurora" aria-hidden="true">
+    <span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span>
+    <div class="bg-leaves" id="leaves"></div>
+  </div>
+
+  <div id="site-header"></div>
+
+  <main>
+    <header class="page-head">
+      <div class="container">
+        <p class="tag reveal" data-i18n="legal.tag">Informations légales</p>
+        <h1 class="page-head__title reveal" data-i18n="wd.title">Renoncer au contrat</h1>
+        <p class="section__intro section__intro--center reveal" data-i18n="wd.intro"></p>
+      </div>
+    </header>
+
+    <!-- Fonctionnalité de rétractation en ligne, imposée depuis le 19 juin 2026
+         (articles L. 221-21 et D. 221-5 du code de la consommation).
+         Elle doit rester simple : un nom, de quoi retrouver la commande, une
+         adresse e-mail, un bouton « Confirmer la rétractation ». Aucun motif
+         n'est demandé, aucun compte n'est nécessaire. -->
+    <section class="section section--tight">
+      <div class="container">
+        <form class="wd reveal" id="wdForm" novalidate>
+          <label class="field"><span data-i18n="wd.f_name">Nom et prénom</span>
+            <input name="name" type="text" autocomplete="name" maxlength="80" required></label>
+
+          <label class="field"><span data-i18n="wd.f_order">Numéro de commande</span>
+            <input name="order" type="text" autocomplete="off" maxlength="60" required aria-describedby="wdOrderHint"></label>
+          <p class="cart__hint" id="wdOrderHint" data-i18n="wd.f_order_hint"></p>
+
+          <label class="field"><span data-i18n="wd.f_email">Adresse e-mail où recevoir l'accusé de réception</span>
+            <input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></label>
+
+          <label class="field"><span data-i18n="wd.f_details">Articles concernés ou précisions (facultatif)</span>
+            <textarea name="details" rows="3" maxlength="600"></textarea></label>
+
+          <button type="submit" class="btn btn--primary btn--lg wd__submit" id="wdSubmit">
+            <span data-i18n="wd.confirm">Confirmer la rétractation</span>
+          </button>
+          <p class="cart__msg" id="wdMsg" role="alert" aria-live="assertive"></p>
+        </form>
+
+        <!-- Affiché une fois la déclaration reçue par le serveur -->
+        <div class="wd wd--done reveal" id="wdDone" tabindex="-1" hidden>
+          <span class="merci__check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5.5 5.5L20 7"/></svg>
+          </span>
+          <h2 data-i18n="wd.done_t">Votre rétractation est enregistrée</h2>
+          <p id="wdDoneText"></p>
+          <dl class="wd__recap">
+            <div><dt data-i18n="wd.ref">Référence de votre demande</dt><dd id="wdRef"></dd></div>
+            <div><dt data-i18n="wd.date">Date et heure</dt><dd id="wdDate"></dd></div>
+          </dl>
+          <a class="btn btn--ghost" id="wdMailto" href="mailto:contact@cheminvert.org" data-i18n="wd.nomail_btn" hidden>Envoyer le message</a>
+        </div>
+
+        <p class="wd__links reveal">
+          <a href="cgv.html#retractation" data-i18n="legal.cgv">Conditions générales de vente</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/signatures.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/retractation.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Chemin Vert — validation et garde-fous des fonctions de signature
+   Chemin Vert — validation et garde-fous des fonctions (signature, boutique)
    --------------------------------------------------------------------------
    Depuis que les règles Firestore refusent toute écriture venant d'un
    navigateur, ce fichier est le SEUL endroit où la forme d'une adresse est
@@ -47,8 +47,12 @@ const FENETRE_MS = 5 * 60 * 1000;
 
 /** true si l'appel est autorisé, false s'il dépasse le quota.
  *  En cas de panne du stockage, on LAISSE PASSER : mieux vaut un quota
- *  temporairement inopérant qu'un formulaire de signature hors service. */
-export async function underRateLimit(cle) {
+ *  temporairement inopérant qu'un formulaire de signature hors service.
+ *
+ *  Sans second argument, c'est le quota des signatures. La boutique passe ses
+ *  propres seuils : un client corrige son adresse plusieurs fois de suite,
+ *  ce qu'un signataire ne fait pas. */
+export async function underRateLimit(cle, { limite = LIMITE, fenetreMs = FENETRE_MS } = {}) {
   let store;
   try {
     store = getStore("chemin-vert-quota");
@@ -60,10 +64,10 @@ export async function underRateLimit(cle) {
   try {
     const actuel = await store.get(cle, { type: "json" });
     if (!actuel || actuel.expireLe <= maintenant) {
-      await store.setJSON(cle, { n: 1, expireLe: maintenant + FENETRE_MS });
+      await store.setJSON(cle, { n: 1, expireLe: maintenant + fenetreMs });
       return true;
     }
-    if (actuel.n >= LIMITE) return false;
+    if (actuel.n >= limite) return false;
     await store.setJSON(cle, { n: actuel.n + 1, expireLe: actuel.expireLe });
     return true;
   } catch (err) {

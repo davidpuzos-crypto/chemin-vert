@@ -5,7 +5,11 @@
    ========================================================================== */
 
 /* Boutique ouverte ? Piloté par SHOP_ENABLED dans config.js. Tant qu'elle est
-   fermée, ses liens ne sont pas rendus du tout, plutôt que masqués en CSS. */
+   fermée, ses liens ne sont pas rendus du tout, plutôt que masqués en CSS.
+
+   Le lien « Renoncer au contrat ici » du pied de page n'est pas décoratif :
+   depuis le 19 juin 2026, un site qui vend en ligne doit l'afficher de façon
+   visible et permanente. Ne pas le retirer tant que la boutique est ouverte. */
 const shopEnabled = () =>
   !(window.CHEMIN_VERT_CONFIG && window.CHEMIN_VERT_CONFIG.SHOP_ENABLED === false);
 
@@ -70,6 +74,10 @@ const Layout = {
             <a href="mentions-legales.html" data-i18n="legal.mentions">Mentions légales</a>
             <span aria-hidden="true">·</span>
             <a href="confidentialite.html" data-i18n="legal.privacy">Politique de confidentialité</a>
+            ${shopEnabled() ? `<span aria-hidden="true">·</span>
+            <a href="cgv.html" data-i18n="legal.cgv">Conditions générales de vente</a>
+            <span aria-hidden="true">·</span>
+            <a href="retractation.html" data-i18n="legal.withdraw">Renoncer au contrat ici</a>` : ""}
           </p>
         </div>
       </div>

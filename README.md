@@ -12,7 +12,7 @@ animations soignées (fonds animés, transparences, révélations au scroll).
 > Les signatures sont stockées dans **Firebase / Firestore** (offre gratuite),
 > et **écrites uniquement depuis le serveur** : les règles refusent toute
 > écriture venant d'un navigateur → voir [`BOUTIQUE-SETUP.md`](BOUTIQUE-SETUP.md) § 11.
-> La boutique est alimentée par **Printful** et encaissée par **Stripe**, via
+> La boutique est alimentée par **Printful** et encaissée par **SumUp**, via
 > des fonctions serverless **Netlify** → voir [`BOUTIQUE-SETUP.md`](BOUTIQUE-SETUP.md).
 
 ---
@@ -26,7 +26,11 @@ animations soignées (fonds animés, transparences, révélations au scroll).
 ├── charte.html           La Charte (préambule, 15 valeurs, téléchargement PDF)
 ├── adherer.html          Adhérer (grand compteur + formulaire de signature)
 ├── boutique.html         Boutique (catalogue Printful chargé automatiquement)
-├── merci.html            Page de retour après un paiement Stripe réussi
+├── merci.html            Page de retour après paiement (vérifie qu'il est encaissé)
+├── cgv.html              Conditions générales de vente
+├── retractation.html     « Renoncer au contrat ici » (rétractation en ligne)
+├── mentions-legales.html Mentions légales
+├── confidentialite.html  Politique de confidentialité
 ├── charte-print.html     Gabarit servant à générer les PDF de la charte
 ├── config.js             ⚙️  Votre config Firebase (déjà renseignée)
 ├── css/style.css         Styles, animations, RTL, responsive
@@ -35,19 +39,24 @@ animations soignées (fonds animés, transparences, révélations au scroll).
 │   ├── welcome.js        Logique de la pré-page « fleur » (choix de langue)
 │   ├── layout.js         En-tête + pied de page partagés (injectés)
 │   ├── signatures.js     Lit le compteur ; signature/désinscription via /api
-│   ├── shop.js           Boutique : catalogue, panier, redirection Stripe
+│   ├── shop.js           Boutique : catalogue, panier, adresse, paiement SumUp
 │   └── app.js            Interactions communes à toutes les pages
 ├── netlify/
-│   ├── lib/printful.mjs        🔒 Accès API Printful (serveur uniquement)
+│   ├── lib/                    🔒 Code serveur : Printful, SumUp, e-mails, commandes
 │   └── functions/
-│       ├── get-products.mjs    GET  /api/get-products
-│       ├── create-checkout.mjs POST /api/create-checkout
-│       ├── stripe-webhook.mjs  POST /api/stripe-webhook
-│       ├── sign.mjs            POST /api/sign         (signer)
-│       └── unsubscribe.mjs     POST /api/unsubscribe  (se retirer)
+│       ├── get-products.mjs    GET  /api/get-products    (catalogue)
+│       ├── shipping-quote.mjs  POST /api/shipping-quote  (frais de port)
+│       ├── create-checkout.mjs POST /api/create-checkout (paiement SumUp)
+│       ├── sumup-webhook.mjs   POST /api/sumup-webhook   (signal de paiement)
+│       ├── order-status.mjs    GET  /api/order-status    (page de retour)
+│       ├── reconcile-orders.mjs  planifiée : rattrapage toutes les 10 minutes
+│       ├── withdraw.mjs        POST /api/withdraw        (rétractation)
+│       ├── shop-check.mjs      GET  /api/shop-check      (tout est prêt ?)
+│       ├── sign.mjs            POST /api/sign            (signer)
+│       └── unsubscribe.mjs     POST /api/unsubscribe     (se retirer)
 ├── netlify.toml          Configuration Netlify (redirections /api/*)
 ├── .env.example          Modèle des variables d'environnement (sans secret)
-├── BOUTIQUE-SETUP.md     📖 Guide pas à pas Printful + Stripe + Netlify
+├── BOUTIQUE-SETUP.md     📖 Guide pas à pas Printful + SumUp + Brevo + Netlify
 ├── assets/
 │   ├── logo.png          ⚠️  Pas encore ajouté — voir section « Logo »
 │   └── charte/           PDF de la charte, un par langue (A4)
@@ -64,7 +73,7 @@ animations soignées (fonds animés, transparences, révélations au scroll).
 ## 🚀 Mise en ligne
 
 **Pour un site avec boutique : utilisez Netlify.** GitHub Pages ne sait pas
-exécuter de code serveur, donc les fonctions `/api/*` (Printful, Stripe) n'y
+exécuter de code serveur, donc les fonctions `/api/*` (Printful, SumUp) n'y
 fonctionnent pas — la boutique y reste en mode vitrine
 (« la boutique ouvre bientôt »), le reste du site est parfaitement normal.
 
@@ -148,21 +157,29 @@ recommandé.)
 
 ---
 
-## 🛍️ Boutique (Printful + Stripe)
+## 🛍️ Boutique (Printful + SumUp)
 
 Le catalogue est **chargé automatiquement** depuis Printful : un produit
 synchronisé dans Printful apparaît sur le site dans les 10 minutes, sans
-toucher au code. Le paiement passe par **Stripe Checkout**, et la commande
-n'est transmise à Printful qu'une fois le paiement réellement encaissé
-(webhook signé).
+toucher au code.
 
-🔒 **La clé API Printful ne se trouve dans aucun fichier de ce dépôt.** Elle
-est lue par le serveur via `process.env.PRINTFUL_API_KEY`, définie dans
-*Netlify → Site configuration → Environment variables*. Ne la collez jamais
-dans un fichier HTML/JS, ni dans un commit.
+Le client saisit son adresse dans le panier, voit les frais de port réels et le
+total, accepte les conditions générales de vente, puis paie sur la page
+hébergée par **SumUp**. La commande n'est transmise à Printful qu'une fois le
+paiement **vérifié auprès de SumUp**, pour le bon montant. Le client reçoit une
+confirmation par e-mail, et peut renoncer à sa commande en ligne pendant
+14 jours.
 
-👉 Configuration détaillée (jeton Printful, clés Stripe, webhook, variables
-d'environnement, commande de test) : **[`BOUTIQUE-SETUP.md`](BOUTIQUE-SETUP.md)**.
+🔒 **Aucune clé ne se trouve dans ce dépôt.** Les clés Printful, SumUp et Brevo
+sont lues par le serveur dans les variables d'environnement de Netlify. Ne les
+collez jamais dans un fichier HTML ou JS, ni dans un commit.
+
+Tant que `SHOP_ENABLED` vaut `false` dans `config.js`, la boutique est absente
+du menu, mais utilisable à l'adresse `boutique.html?apercu=1` pour l'essayer.
+La page `/api/shop-check` indique ce qui reste à configurer.
+
+👉 Configuration détaillée, commande d'essai, ouverture au public :
+**[`BOUTIQUE-SETUP.md`](BOUTIQUE-SETUP.md)**.
 
 ---
 

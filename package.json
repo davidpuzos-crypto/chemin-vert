@@ -2,14 +2,13 @@
   "name": "chemin-vert",
   "version": "1.0.0",
   "private": true,
-  "description": "Site du mouvement Chemin Vert — statique + fonctions Netlify (Printful & Stripe)",
+  "description": "Site du mouvement Chemin Vert — statique + fonctions Netlify (Printful & SumUp)",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
     "@netlify/blobs": "^8.1.0",
-    "firebase-admin": "^14.5.0",
-    "stripe": "^18.0.0"
+    "firebase-admin": "^14.5.0"
   }
 }

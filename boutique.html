@@ -62,6 +62,13 @@
           </div>
         </div>
 
+        <!-- Mode aperçu (boutique.html?apercu=1) : la boutique fonctionne
+             pour qui connaît cette adresse, mais reste absente du menu. Sert à
+             essayer un vrai paiement avant l'ouverture au public. -->
+        <p class="shop-preview" id="shopPreview" lang="fr" hidden>
+          Mode aperçu : la boutique fonctionne, mais elle n'est pas encore visible du public.
+        </p>
+
         <!-- Catalogue chargé automatiquement depuis Printful -->
         <div class="shop__grid" id="shopGrid"></div>
 
@@ -97,28 +104,105 @@
       <span class="cart-fab__badge" id="cartBadge">0</span>
     </button>
 
-    <!-- Tiroir panier -->
+    <!-- Tiroir panier : trois étapes dans le même panneau.
+           1. le panier ; 2. l'adresse de livraison ; 3. le récapitulatif.
+         SumUp ne demande ni adresse ni frais de port : c'est le site qui les
+         recueille et les affiche, avant d'envoyer le client payer. -->
     <div class="cart-overlay" id="cartOverlay"></div>
-    <aside class="cart" id="cart" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
+    <aside class="cart" id="cart" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true" data-step="cart">
       <div class="cart__head">
-        <h2 id="cartTitle"><span data-i18n="shop.cart">Panier</span><span class="cart__count" id="cartCount"></span></h2>
-        <button class="cart__close" id="cartClose" data-i18n-attr="aria-label:shop.close" aria-label="Fermer le panier">&times;</button>
+        <button type="button" class="cart__back" id="cartBack" data-i18n-attr="aria-label:shop.back" aria-label="Retour" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h2 id="cartTitle"><span id="cartTitleText" data-i18n="shop.cart">Panier</span><span class="cart__count" id="cartCount"></span></h2>
+        <button type="button" class="cart__close" id="cartClose" data-i18n-attr="aria-label:shop.close" aria-label="Fermer le panier">&times;</button>
       </div>
+
+      <!-- Étape 1 : le panier -->
       <div class="cart__items" id="cartItems"></div>
+
+      <!-- Étape 2 : l'adresse de livraison -->
+      <form class="cart__pane cart__form" id="shipForm" novalidate hidden>
+        <label class="field"><span data-i18n="shop.f_name">Nom et prénom</span>
+          <input name="name" type="text" autocomplete="name" maxlength="80" required></label>
+        <label class="field"><span data-i18n="shop.f_email">Adresse e-mail</span>
+          <input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></label>
+        <label class="field"><span data-i18n="shop.f_line1">Adresse</span>
+          <input name="line1" type="text" autocomplete="address-line1" maxlength="100" required></label>
+        <label class="field"><span data-i18n="shop.f_line2">Complément d'adresse (facultatif)</span>
+          <input name="line2" type="text" autocomplete="address-line2" maxlength="100"></label>
+        <div class="field-row">
+          <label class="field field--short"><span data-i18n="shop.f_zip">Code postal</span>
+            <input name="zip" type="text" autocomplete="postal-code" maxlength="12" required></label>
+          <label class="field"><span data-i18n="shop.f_city">Ville</span>
+            <input name="city" type="text" autocomplete="address-level2" maxlength="80" required></label>
+        </div>
+        <label class="field" id="fieldState" hidden><span data-i18n="shop.f_state">État ou province (code)</span>
+          <input name="state" type="text" autocomplete="address-level1" maxlength="3"></label>
+        <label class="field"><span data-i18n="shop.f_country">Pays</span>
+          <select name="country" autocomplete="country" required></select></label>
+        <label class="field"><span data-i18n="shop.f_phone">Téléphone (facultatif)</span>
+          <input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="25"></label>
+        <p class="cart__hint">
+          <span data-i18n="shop.data_note">Ces informations servent uniquement à préparer et livrer votre commande.</span>
+          <a href="confidentialite.html" target="_blank" rel="noopener" data-i18n="legal.privacy">Politique de confidentialité</a>
+        </p>
+      </form>
+
+      <!-- Étape 3 : le récapitulatif, avant paiement -->
+      <div class="cart__pane cart__review" id="cartReview" tabindex="-1" hidden>
+        <!-- Rappel des articles et de leur prix avant la commande : le client
+             doit avoir sous les yeux ce qu'il s'apprête à payer. -->
+        <section class="review__box">
+          <h3 data-i18n="shop.cart">Panier</h3>
+          <ul class="review__items" id="reviewItems"></ul>
+        </section>
+
+        <section class="review__box">
+          <div class="review__head">
+            <h3 data-i18n="shop.deliver_to">Livraison à</h3>
+            <button type="button" class="review__edit" id="reviewEdit" data-i18n="shop.edit">Modifier</button>
+          </div>
+          <address class="review__address" id="reviewAddress"></address>
+        </section>
+
+        <section class="review__box">
+          <h3 id="shipLabel" data-i18n="shop.shipping">Livraison</h3>
+          <div class="review__ship" id="shipOptions" role="radiogroup" aria-labelledby="shipLabel"></div>
+          <p class="cart__hint" data-i18n="shop.made_note">Fabriqué à la demande : comptez quelques jours de fabrication avant l'expédition.</p>
+        </section>
+
+        <dl class="review__totals">
+          <div><dt data-i18n="shop.subtotal">Sous-total</dt><dd id="revSubtotal"></dd></div>
+          <div><dt data-i18n="shop.shipping">Livraison</dt><dd id="revShipping"></dd></div>
+        </dl>
+      </div>
+
       <div class="cart__foot">
-        <div class="cart__total">
+        <div class="cart__total" id="cartSubtotalRow">
           <span data-i18n="shop.subtotal">Sous-total</span>
           <strong id="cartTotal">0&nbsp;€</strong>
         </div>
-        <p class="cart__shipnote" data-i18n="shop.shipping_note"></p>
-        <button class="btn btn--primary btn--lg cart__checkout" id="cartCheckout">
-          <span data-i18n="shop.checkout">Commander</span>
+        <p class="cart__shipnote" id="cartShipNote" data-i18n="shop.shipping_note"></p>
+        <!-- Récapitulatif : le total à payer et l'accord sur les CGV restent
+             visibles en permanence, juste au-dessus du bouton, sans qu'il
+             faille faire défiler le panneau pour les trouver. -->
+        <div class="cart__total cart__total--grand" id="cartGrandRow" hidden>
+          <span data-i18n="shop.total_ttc">Total TTC</span>
+          <strong id="revTotal"></strong>
+        </div>
+        <label class="cart__consent" id="cgvRow" hidden>
+          <input type="checkbox" id="cgvBox">
+          <span id="cgvText"></span>
+        </label>
+        <button type="button" class="btn btn--primary btn--lg cart__checkout" id="cartCheckout">
+          <span id="cartCheckoutLabel" data-i18n="shop.checkout">Commander</span>
         </button>
         <p class="cart__secure">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <span data-i18n="shop.secure">Paiement sécurisé par Stripe</span>
+          <span data-i18n="shop.secure">Paiement sécurisé par SumUp</span>
         </p>
-        <p class="cart__msg" id="cartMsg" role="status" aria-live="polite"></p>
+        <p class="cart__msg" id="cartMsg" role="alert" aria-live="assertive"></p>
       </div>
     </aside>
 
