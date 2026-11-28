@@ -1,7 +1,8 @@
 # ============================================================================
 #  Chemin Vert — configuration Netlify
 #  Le site statique ET les fonctions serverless sont servis par la même
-#  origine : aucun problème de CORS, et la clé Printful reste côté serveur.
+#  origine : aucun problème de CORS, et les clés Printful et SumUp restent
+#  côté serveur.
 # ============================================================================
 
 [build]
@@ -37,4 +38,6 @@
     #   fonts.gstatic.com    : fichiers de polices
     #   files.cdn.printful.com : visuels des produits
     #   *.googleapis.com     : Firestore (lecture du compteur)
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://files.cdn.printful.com; connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com wss://*.firestore.googleapis.com; form-action 'self' https://checkout.stripe.com; frame-ancestors 'self'; base-uri 'none'; object-src 'none'"
+    # Le paiement se fait sur la page de SumUp, vers laquelle le navigateur est
+    # redirigé : c'est une navigation, pas un chargement, donc rien à ouvrir ici.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://files.cdn.printful.com; connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com wss://*.firestore.googleapis.com; form-action 'self'; frame-ancestors 'self'; base-uri 'none'; object-src 'none'"

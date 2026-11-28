@@ -12,6 +12,9 @@ import { getStore } from "@netlify/blobs";
 
 const API = "https://api.printful.com";
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+// Une fonction Netlify est coupée au bout de quelques secondes : mieux vaut
+// abandonner un appel qui traîne et répondre proprement que subir la coupure.
+const DELAI_MS = 9000;
 
 /** Appel générique à l'API Printful. Lève une erreur enrichie si non-2xx. */
 export async function pf(path, { method = "GET", body, token } = {}) {
@@ -24,7 +27,8 @@ export async function pf(path, { method = "GET", body, token } = {}) {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json"
     },
-    body: body ? JSON.stringify(body) : undefined
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(DELAI_MS)
   });
 
   let payload = {};
@@ -128,37 +132,33 @@ export async function getCatalog({ force = false } = {}) {
 }
 
 /**
- * Frais de port réels calculés par Printful pour un panier et un pays donnés.
+ * Frais de port réels calculés par Printful pour un panier et une adresse.
  *
  * Printful documente que ces tarifs doivent être demandés juste avant la
  * commande : ils dépendent du contenu du panier et peuvent changer d'une heure
  * à l'autre. On ne les met donc jamais en cache.
  *
- * Limite assumée : Stripe exige les frais de port AVANT que le client saisisse
- * son adresse. On calcule donc au niveau du pays, ce qui est exact pour la
- * France métropolitaine ; une adresse ultramarine peut coûter davantage à
- * Printful que ce qui a été facturé.
+ * Seul le pays est obligatoire, mais Printful précise que le code postal et
+ * la ville donnent un tarif plus juste : on transmet donc l'adresse saisie.
  *
- * @returns {Promise<Array<{name:string, cents:number, minDays?:number, maxDays?:number}>>}
+ * @param {{recipient: object, items: Array<{variant_id:number, quantity:number}>, currency?: string}} p
+ * @returns {Promise<Array<{id:string, name:string, cents:number, minDays?:number, maxDays?:number}>>}
  */
-export async function shippingRates({ countryCode, items, currency = "EUR" }) {
+export async function shippingRates({ recipient, items, currency = "EUR" }) {
   const result = await pf("/shipping/rates", {
     method: "POST",
-    body: {
-      recipient: { country_code: countryCode },
-      items,
-      currency
-    }
+    body: { recipient, items, currency }
   });
 
   return (result || [])
     .map(r => ({
-      name: r.name,
+      id: String(r.id || ""),
+      name: String(r.name || ""),
       cents: Math.round(parseFloat(r.rate) * 100),
-      minDays: r.minDeliveryDays,
-      maxDays: r.maxDeliveryDays
+      minDays: Number.isFinite(r.minDeliveryDays) ? r.minDeliveryDays : undefined,
+      maxDays: Number.isFinite(r.maxDeliveryDays) ? r.maxDeliveryDays : undefined
     }))
-    .filter(r => Number.isFinite(r.cents) && r.cents >= 0);
+    .filter(r => r.id && Number.isFinite(r.cents) && r.cents >= 0);
 }
 
 /** Table { sync_variant_id -> variante } pour valider les paniers côté serveur. */
@@ -170,24 +170,26 @@ export function indexVariants(products) {
   return map;
 }
 
+/** Pays pour lesquels Printful exige un code d'État ou de province. */
+export const PAYS_AVEC_ETAT = ["US", "CA", "AU"];
+
 /**
- * Construit le destinataire Printful depuis une adresse Stripe.
+ * Construit le destinataire Printful depuis l'adresse validée par le site
+ * (voir lireAdresse dans commande.mjs).
  * `state_code` n'est envoyé QUE pour les pays qui l'exigent : l'envoyer
  * (même vide) pour la France met la commande en attente chez Printful.
  */
-export function buildRecipient({ name, email, phone, address }) {
+export function buildRecipient(a) {
   const r = {
-    name,
-    address1: address.line1,
-    city: address.city,
-    country_code: address.country,
-    zip: address.postal_code
+    name: a.name,
+    address1: a.line1,
+    city: a.city,
+    country_code: a.country,
+    zip: a.zip
   };
-  if (address.line2) r.address2 = address.line2;
-  if (email) r.email = email;
-  if (phone) r.phone = phone;
-  if (["US", "CA", "AU"].includes(address.country) && address.state) {
-    r.state_code = address.state;
-  }
+  if (a.line2) r.address2 = a.line2;
+  if (a.email) r.email = a.email;
+  if (a.phone) r.phone = a.phone;
+  if (PAYS_AVEC_ETAT.includes(a.country) && a.state) r.state_code = a.state;
   return r;
 }
