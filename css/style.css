@@ -403,8 +403,22 @@ a { color: inherit; text-decoration: none; }
   display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 1rem;
 }
+/* Le numéro tient sa propre ligne, en tête de carte, aligné à droite (à gauche
+   en arabe : la grille suit le sens d'écriture) ; le nom dispose ensuite de
+   toute la largeur.
+   Historique : jusqu'en septembre 2026, ce numéro était un filigrane presque
+   transparent posé sous le nom, et le chevauchement était voulu. Le passage à
+   un numéro plein l'a rendu opaque sans le sortir de sa position absolue :
+   depuis, les noms longs passaient dessous (« la Lumière », « la Tendresse »,
+   et en allemand « der Frieden », « die Wahrheit »…).
+   Une disposition nom-et-numéro côte à côte a été essayée : elle ne laisse au
+   nom qu'une centaine de pixels et le casse en trois lignes, ou mélange deux
+   dispositions dans la même grille quand on la rend adaptative. Le numéro en
+   tête donne des cartes identiques, et chaque nom sur une ligne en français. */
 .value {
-  position: relative; padding: 1.5rem 1.4rem 1.4rem; contain: content;
+  position: relative; padding: .2rem 1.2rem 1.4rem; contain: content;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "idx" "name" "alt";
   background: var(--surface); border: 1.5px solid rgba(0, 246, 113, .45);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-sm); overflow: hidden; cursor: pointer;
@@ -415,16 +429,19 @@ a { color: inherit; text-decoration: none; }
 .value:hover { transform: translateY(-6px); box-shadow: var(--shadow); border-color: var(--green-400); }
 /* Grand numéro filigrane */
 .value__idx {
-  position: absolute; top: .2rem; inset-inline-end: .7rem;
+  grid-area: idx; justify-self: end; margin-inline-end: -.5rem;
   font-family: var(--font-display); font-weight: 500; font-size: 3.4rem; line-height: 1;
   color: var(--green-600); opacity: 1; transition: color .35s, transform .35s; pointer-events: none;
 }
 .value:hover .value__idx { color: var(--green-700); transform: scale(1.08); }
 .value__name {
+  /* hyphens : coupe proprement les mots longs (« Brüderlichkeit ») dans la
+     langue courante, que le moteur i18n déclare sur <html lang>. */
+  grid-area: name; min-width: 0; overflow-wrap: break-word; hyphens: auto;
   position: relative; font-family: var(--font-display); font-weight: 500;
   font-size: 1.5rem; color: var(--green-700); line-height: 1.12; margin-bottom: .5rem;
 }
-.value__alt { font-family: var(--font-ui); font-size: .8rem; color: var(--muted); }
+.value__alt { grid-area: alt; font-family: var(--font-ui); font-size: .8rem; color: var(--muted); }
 .value__alt span::after { content: " · "; color: var(--green-300); }
 .value__alt span:last-child::after { content: ""; }
 /* Icône « langues » révélée au survol */
@@ -629,7 +646,6 @@ a { color: inherit; text-decoration: none; }
 body.rtl .hero { grid-template-columns: .85fr 1.15fr; }
 body.rtl .hero__emblem { order: -1; }
 body.rtl .footer__meta { text-align: start; }
-body.rtl .value__alt span::after { content: " · "; }
 
 /* -------------------------------------------------------------------------
    Responsive
