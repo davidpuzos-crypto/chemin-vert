@@ -1506,8 +1506,11 @@ body.welcome { overflow: hidden; }
 }
 .sign__consent input { margin-top: .15em; flex: 0 0 auto; accent-color: var(--green-500); }
 .sign__consent a { color: var(--green-700); text-decoration: underline; }
-.footer__legal { margin-top: .5rem; font-size: .86rem; display: flex; gap: .5rem;
+.footer__legal { margin-top: .5rem; font-size: .86rem; display: flex; gap: .35rem 1.1rem;
   flex-wrap: wrap; justify-content: center; }
+/* Quatre liens (boutique ouverte) : les points de séparation se retrouvaient
+   seuls en bout de ligne sur téléphone. L'espacement suffit à les distinguer. */
+.footer__legal span[aria-hidden="true"] { display: none; }
 .footer__legal a { color: inherit; opacity: .85; }
 .footer__legal a:hover { opacity: 1; }
 

@@ -23,15 +23,21 @@ window.CHEMIN_VERT_CONFIG = {
   // Chiffre affiché si le document stats/counter n'existe pas encore.
   FALLBACK_COUNT: 0,
 
-  /* Boutique. À false : le lien « Boutique » disparaît du menu et du pied de
-     page, et la page affiche « la boutique ouvre bientôt » sans charger le
-     catalogue Printful.
+  /* Boutique. À true : le lien « Boutique » apparaît dans le menu, et les liens
+     « Conditions générales de vente » et « Renoncer au contrat ici » dans le
+     pied de page. Ce dernier est exigé par la loi dès que le site vend en
+     ligne : ne pas le retirer tant que la boutique est ouverte.
 
-     Même fermée, elle reste utilisable à l'adresse boutique.html?apercu=1 :
-     c'est le moyen d'essayer un vrai paiement avant d'ouvrir au public.
+     À false : ces liens disparaissent, et la page affiche « la boutique ouvre
+     bientôt » sans charger le catalogue Printful. La boutique reste alors
+     utilisable à l'adresse boutique.html?apercu=1, pour essayer un paiement
+     sans l'annoncer.
 
-     À passer à true le jour de l'ouverture, une fois vérifié que
-     /api/shop-check répond « ready: true » et qu'une commande d'essai est
-     bien arrivée dans Printful. Voir BOUTIQUE-SETUP.md. */
-  SHOP_ENABLED: false
+     Pour refermer la boutique en urgence : passer la valeur à false.
+
+     Avant d'annoncer la boutique au public : clé Brevo en place (e-mail de
+     confirmation et accusé de rétractation obligatoires), capital social,
+     téléphone et médiateur renseignés dans les pages légales, et
+     /api/shop-check qui répond « ready: true ». Voir BOUTIQUE-SETUP.md. */
+  SHOP_ENABLED: true
 };
