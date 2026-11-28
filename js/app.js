@@ -8,6 +8,14 @@
   /* ---------- Injecte l'en-tête et le pied de page partagés ---------- */
   Layout.inject();
 
+  /* ---------- Dessins (js/art.js) ----------
+     Pictogrammes des valeurs, feuilles, drapeaux de secours. Tout est
+     facultatif : si le fichier manque, la page s'affiche sans illustration,
+     mais elle fonctionne. */
+  const hasArt = typeof Art !== "undefined";
+  const glyphOf = i => (hasArt ? Art.glyph(i) : "");
+  const flagOf = (code, meta) => (hasArt ? Art.flag(code, meta) : meta.flag);
+
   /* ---------- Navigation : ombre au scroll + menu mobile ---------- */
   const nav = document.getElementById("nav");
   const burger = document.getElementById("burger");
@@ -56,7 +64,7 @@
     const li = document.createElement("li");
     li.setAttribute("role", "option");
     li.dataset.lang = code;
-    li.innerHTML = `<span class="flag">${meta.flag}</span><span>${meta.label}</span>`;
+    li.innerHTML = `<span class="flag">${flagOf(code, meta)}</span><span>${meta.label}</span>`;
     li.addEventListener("click", () => {
       I18nEngine.apply(code);
       lang.classList.remove("open");
@@ -77,7 +85,7 @@
 
   function refreshLangButton(code) {
     const meta = I18N.languages[code];
-    langFlag.textContent = meta.flag;
+    langFlag.textContent = flagOf(code, meta);
     langCode.textContent = code.toUpperCase();
     langMenu.querySelectorAll("li").forEach(li =>
       li.classList.toggle("active", li.dataset.lang === code)
@@ -100,7 +108,9 @@
       const card = document.createElement("article");
       card.className = "value";
       card.style.transitionDelay = (i % 5) * 60 + "ms";
+      const ico = glyphOf(i);
       card.innerHTML =
+        (ico ? `<span class="value__ico" aria-hidden="true">${ico}</span>` : "") +
         `<span class="value__idx">${String(i + 1).padStart(2, "0")}</span>` +
         `<h3 class="value__name">${name}</h3>` +
         `<div class="value__alt">${alt}</div>` +
@@ -118,8 +128,13 @@
 
   function renderValuesHome(current) {
     if (!valuesHome) return;
+    // Chaque valeur porte son pictogramme ; à défaut, la petite feuille.
     valuesHome.innerHTML = I18N.values[current]
-      .map(v => `<span class="vitem">${LEAF_BULLET}<span>${v}</span></span>`)
+      .map((v, i) => {
+        const ico = glyphOf(i);
+        const bullet = ico ? `<span class="vitem__ico" aria-hidden="true">${ico}</span>` : LEAF_BULLET;
+        return `<span class="vitem" data-i="${i}">${bullet}<span>${v}</span></span>`;
+      })
       .join("");
   }
 
@@ -152,6 +167,11 @@
   function paintCount(val) {
     counterEls().forEach(el => (el.textContent = val.toLocaleString(I18nEngine.current)));
     renderMilestone(val);
+    // Les décors qui suivent le compteur (la fleur de graines de la page
+    // Adhérer, dans js/fx.js) reçoivent la valeur affichée et l'objectif.
+    document.dispatchEvent(new CustomEvent("cv:count", {
+      detail: { value: val, goal: goalFor(val), low: lowerFor(val) }
+    }));
   }
 
   function animateCount(target) {
@@ -338,12 +358,23 @@
     downloadBtn.setAttribute("download", `charte-chemin-vert-${code}.pdf`);
   }
 
-  /* ---------- Reveal au scroll ---------- */
+  /* ---------- Reveal au scroll ----------
+     Un élément apparaît quand 12 % de sa hauteur est à l'écran. Ce seuil est
+     inatteignable pour un bloc plus haut que l'écran : 12 % d'un texte de
+     8 000 px, c'est près de 1 000 px, plus que la hauteur d'un écran courant.
+     Le texte des conditions générales de vente, de la politique de
+     confidentialité et des mentions légales restait donc invisible. Un bloc
+     plus haut que l'écran apparaît désormais dès qu'il y entre (seuil 0). */
   const revealObserver = new IntersectionObserver(
     entries => entries.forEach(en => {
-      if (en.isIntersecting) { en.target.classList.add("in"); revealObserver.unobserve(en.target); }
+      if (!en.isIntersecting) return;
+      const tall = en.rootBounds && en.boundingClientRect.height > en.rootBounds.height;
+      if (en.intersectionRatio >= 0.12 || tall) {
+        en.target.classList.add("in");
+        revealObserver.unobserve(en.target);
+      }
     }),
-    { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+    { threshold: [0, 0.12], rootMargin: "0px 0px -8% 0px" }
   );
   function observeReveals() {
     document.querySelectorAll(".reveal:not(.in)").forEach(el => revealObserver.observe(el));
@@ -360,22 +391,33 @@
   }
 
   /* ---------- Feuilles flottantes en fond ---------- */
+  /* Trois plans de profondeur : au loin de petites feuilles nettes et lentes,
+     au premier plan quelques grandes feuilles floues et plus rapides. Chaque
+     feuille reçoit ses réglages en variables CSS (taille, durée, dérive…) :
+     l'animation elle-même vit dans la feuille de style. */
   function spawnLeaves() {
     const host = document.getElementById("leaves");
     if (!host) return;
-    const leafSvg =
-      '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">' +
-      '<path d="M12 2C7 4 3 8 3 14c0 4 3 8 9 8 0-6-1-9-4-12 4 1 7 4 9 9 1-9-2-14-5-17z"/></svg>';
-    const count = window.innerWidth < 700 ? 7 : 14;
+    const leafSvg = hasArt ? Art.LEAF :
+      '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16z"/></svg>';
+    const small = window.innerWidth < 700;
+    const count = small ? 6 : 11;
+    const rnd = (a, b) => a + Math.random() * (b - a);
     for (let i = 0; i < count; i++) {
+      // un tiers de feuilles proches, le reste au loin ou à mi-distance
+      const plane = i % 3 === 0 ? "near" : i % 3 === 1 ? "far" : "mid";
+      const size = plane === "near" ? rnd(34, 50) : plane === "far" ? rnd(12, 18) : rnd(20, 28);
+      const dur = plane === "near" ? rnd(15, 21) : plane === "far" ? rnd(28, 40) : rnd(20, 28);
       const leaf = document.createElement("span");
-      leaf.className = "leaf";
+      leaf.className = "leaf leaf--" + plane;
       leaf.innerHTML = leafSvg;
-      leaf.style.left = Math.random() * 100 + "vw";
-      leaf.style.animationDuration = 12 + Math.random() * 16 + "s";
-      leaf.style.animationDelay = -(Math.random() * 20) + "s";
-      leaf.style.transform = `scale(${0.5 + Math.random()})`;
-      leaf.style.opacity = 0.15 + Math.random() * 0.25;
+      leaf.style.setProperty("--x", rnd(0, 100).toFixed(1) + "%");
+      leaf.style.setProperty("--s", size.toFixed(0) + "px");
+      leaf.style.setProperty("--d", dur.toFixed(1) + "s");
+      leaf.style.setProperty("--delay", (-rnd(0, 36)).toFixed(1) + "s");
+      leaf.style.setProperty("--dx", rnd(-9, 9).toFixed(1) + "vw");
+      leaf.style.setProperty("--sw", rnd(4.5, 8).toFixed(1) + "s");
+      leaf.style.setProperty("--o", (plane === "near" ? rnd(0.14, 0.22) : plane === "far" ? rnd(0.3, 0.45) : rnd(0.22, 0.34)).toFixed(2));
       host.appendChild(leaf);
     }
   }
@@ -398,6 +440,7 @@
     vmodal.innerHTML =
       '<div class="vmodal__box" role="dialog" aria-modal="true">' +
       '<button class="vmodal__close" aria-label="Fermer">&times;</button>' +
+      '<div class="vmodal__ico" aria-hidden="true"></div>' +
       '<p class="vmodal__kicker"></p><h3 class="vmodal__title"></h3>' +
       '<ul class="vmodal__list"></ul></div>';
     document.body.appendChild(vmodal);
@@ -414,6 +457,7 @@
   function openValue(idx) {
     if (!vmodal || idx < 0) return;
     const cur = I18nEngine.current;
+    vmodal.querySelector(".vmodal__ico").innerHTML = glyphOf(idx);
     vmodal.querySelector(".vmodal__kicker").textContent = I18nEngine.get("value.all_title");
     vmodal.querySelector(".vmodal__title").textContent = I18N.values[cur][idx];
     vmodal.querySelector(".vmodal__close").setAttribute("aria-label", I18nEngine.get("value.close"));
@@ -424,7 +468,7 @@
       li.dir = meta.dir;
       li.className = code === cur ? "is-current" : "";
       li.innerHTML =
-        `<span class="vmodal__flag">${meta.flag}</span>` +
+        `<span class="vmodal__flag">${flagOf(code, meta)}</span>` +
         `<span class="vmodal__lang">${meta.label}</span>` +
         `<span class="vmodal__word">${I18N.values[code][idx]}</span>`;
       list.appendChild(li);
