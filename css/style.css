@@ -6,7 +6,7 @@
    Sommaire
      1. Jetons (couleurs, ombres, rythmes)
      2. Socle (reset, typographie, focus)
-     3. Fond animé (aurore, grain, feuilles)
+     3. Fond animé (aurore, feuilles)
      4. Éléments partagés (boutons, étiquettes, titres, cartes)
      5. Navigation
      6. Accueil (hero, piliers, valeurs, manifeste, compteur, cartes, salut)
@@ -152,7 +152,7 @@ p, li { text-wrap: pretty; }
 .container { width: min(var(--maxw), 92vw); margin-inline: auto; }
 
 /* =========================================================================
-   3. FOND ANIMÉ (aurore + grain + feuilles)
+   3. FOND ANIMÉ (aurore + feuilles)
    ========================================================================= */
 .bg-aurora {
   position: fixed; inset: 0; z-index: -2; overflow: hidden;
@@ -160,12 +160,6 @@ p, li { text-wrap: pretty; }
     radial-gradient(1000px 560px at 86% -14%, rgba(0, 246, 113, .14), transparent 62%),
     radial-gradient(880px 500px at 4% 4%, rgba(23, 217, 120, .10), transparent 58%),
     linear-gradient(180deg, #ffffff 0%, #fbfffc 60%, var(--green-50) 100%);
-}
-/* Grain très fin : il donne du papier aux aplats et efface les bandes que
-   laissent les grands dégradés flous sur certains écrans. */
-.bg-aurora::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 .32  0 0 0 0 .2  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
 }
 .blob {
   position: absolute; border-radius: 50%;
@@ -569,7 +563,7 @@ body.rtl .nav { padding: .5rem 1.1rem .5rem .5rem; }
 
 /* -------- Hero manifeste -------- */
 .hero {
-  min-height: 78vh; display: grid; align-items: center;
+  min-height: 74vh; display: grid; align-items: center;
   grid-template-columns: 1.15fr .85fr; gap: clamp(2rem, 5vw, 4rem);
   width: min(var(--maxw), 92vw); margin-inline: auto;
   padding: 8rem 0 3rem; position: relative;
@@ -577,7 +571,10 @@ body.rtl .nav { padding: .5rem 1.1rem .5rem .5rem; }
 .hero__inner { max-width: 40rem; }
 .hero__title {
   font-family: var(--font-display); font-weight: 500;
-  font-size: clamp(2.5rem, 6.2vw, 4.7rem); line-height: 1.03;
+  /* Taille calée pour que « Manifeste d'adhésion » tienne sur une ligne dans
+     sa colonne, comme à l'origine : le hero reste court et laisse deviner la
+     section suivante dès le chargement. */
+  font-size: clamp(2.5rem, 5.6vw, 4.2rem); line-height: 1.05;
   letter-spacing: -.025em; color: var(--green-900); margin: 1.1rem 0 0;
 }
 /* Sous le titre, un petit chemin qui serpente : la signature du mouvement. */
