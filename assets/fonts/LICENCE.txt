@@ -1,0 +1,16 @@
+Polices du site Chemin Vert
+===========================
+
+Fraunces  — Copyright The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+Inter     — Copyright The Inter Project Authors (https://github.com/rsms/inter)
+Jost      — Copyright The Jost Project Authors (https://github.com/indestructible-type/Jost)
+Tajawal   — Copyright The Tajawal Project Authors (https://github.com/googlefonts/tajawal)
+
+Ces quatre polices sont publiées sous la SIL Open Font License, version 1.1 :
+https://openfontlicense.org
+
+Elles peuvent être utilisées, étudiées, copiées, modifiées et redistribuées
+librement, à condition de ne pas être vendues seules. Les fichiers de ce
+dossier sont ceux que distribue Google Fonts, découpés par alphabet (latin,
+latin étendu, cyrillique, grec, vietnamien, arabe) : le navigateur ne
+télécharge que les alphabets présents sur la page.

@@ -1,0 +1,17 @@
+{
+  "name": "Chemin Vert",
+  "short_name": "Chemin Vert",
+  "description": "Une charte de valeurs universelles que chacun peut signer. Rejoignez un mouvement qui refuse l'injustice et la violence, en sept langues.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#14713c",
+  "icons": [
+    { "src": "assets/icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icones/icone-adaptative-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
