@@ -2107,8 +2107,10 @@ body.rtl .footer__nav a:hover { transform: translateX(-6px); }
    12. PRÉ-PAGE : LA FLEUR DES LANGUES
    ========================================================================= */
 /* Sept pétales, une langue chacun, autour d'un cœur : la langue choisie.
-   Le dessin des pétales est un SVG tracé par js/welcome.js ; les vrais
-   boutons, invisibles, sont posés exactement par-dessus. */
+   La fleur est celle d'origine, dessinée en CSS : des pétales en ellipse,
+   translucides, qui foncent là où ils se recouvrent. Seules quelques touches
+   légères s'y ajoutent — un halo très doux, une respiration à peine
+   perceptible, et la transition d'entrée vers l'accueil. */
 
 /* Pré-page : tient en un seul écran, sans défilement */
 body.welcome { overflow: hidden; }
@@ -2135,84 +2137,67 @@ body.welcome { overflow: hidden; }
 @keyframes fadeup { from { opacity: 0; transform: translateY(10px); } }
 
 .flower {
-  position: relative; width: min(88vw, 60vh, 500px); aspect-ratio: 1;
-  margin: 0 auto; flex: 0 0 auto; container-type: inline-size;
-  animation: breathe 11s ease-in-out 2s infinite;
+  position: relative; isolation: isolate; width: min(86vw, 62vh, 430px); aspect-ratio: 1;
+  margin: 0 auto; flex: 0 0 auto;
+  animation: breathe 10s ease-in-out 1.6s infinite;
 }
+/* Touche légère : une respiration à peine perceptible */
 @keyframes breathe {
-  0%, 100% { transform: scale(1) rotate(0deg); }
-  50%      { transform: scale(1.022) rotate(1.4deg); }
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.014); }
 }
-/* Halo de lumière derrière la fleur */
-.flower__halo {
-  position: absolute; inset: -16%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(0, 246, 113, .2), rgba(131, 255, 155, .09) 40%, transparent 64%);
+/* Touche légère : un halo très doux derrière la fleur */
+.flower::before {
+  content: ""; position: absolute; z-index: -1; inset: -14%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(0, 246, 113, .14), rgba(131, 255, 155, .06) 42%, transparent 64%);
   animation: glowpulse 7s ease-in-out infinite;
 }
 
-.flower__art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; isolation: isolate; pointer-events: none; }
-/* Pétales et pétale choisi : la rotation de chacun est portée par l'attribut
-   SVG de son groupe (identique partout). Le CSS ne fait que les faire grandir
-   ou s'incliner autour de leur propre base (fill-box). */
-/* Pétales : translucides et multipliés entre eux, ils foncent là où ils se
-   recouvrent, comme du papier de soie — quel que soit l'ordre d'empilement.
-   Le groupe est isolé : les pétales ne se multiplient qu'entre eux. (Son
-   ombre portée est un filtre SVG, posé par js/welcome.js.) */
-.flower__petals { isolation: isolate; }
-.petal {
-  mix-blend-mode: multiply;
-  transform-box: fill-box; transform-origin: 50% 100%;
-  transform: scale(var(--k, 1));
-  transition: transform .5s var(--spring);
-  animation: petalin 1s var(--spring) backwards; animation-delay: calc(180ms + var(--i) * 75ms);
-}
-@keyframes petalin { from { transform: rotate(-36deg) scale(.08); opacity: 0; } }
-.petal__shape { fill: url(#flPetal); transition: fill .3s; }
-/* Un reflet à peine marqué sur le flanc du pétale : de quoi lui donner du
-   volume, sans surcharger le dessin. */
-.petal__gloss { fill: url(#flGloss); mix-blend-mode: normal; opacity: .32; transition: opacity .3s; }
-.petal.is-hover  { --k: 1.045; }
-.petal.is-focus .petal__shape { stroke: var(--green-950); stroke-width: 3.5; }
-/* Le pétale choisi est redessiné par-dessus tous les autres (.petal-on) : s'il
-   restait à sa place dans la pile, ses voisins le recouvriraient à moitié. */
-.petal-on {
-  transform-box: fill-box; transform-origin: 50% 100%;
-  transform: scale(1.085); opacity: 0; transition: opacity .5s;
-}
-.flower.is-ready .petal-on { opacity: 1; }
-.petal-on.pop { animation: petalpop .6s var(--spring); }
-@keyframes petalpop { from { transform: scale(.9); opacity: .2; } }
-.petal-on .petal__shape { fill: url(#flPetalOn); stroke: #fff; stroke-opacity: .8; stroke-width: 2.2; }
-.petal-on .petal__gloss { opacity: .45; }
-
-/* Boutons des pétales : zone cliquable découpée à la forme du pétale */
+/* Pétales : base au centre, rayonnent vers l'extérieur */
 .pet {
   position: absolute; left: 50%; top: 50%;
   width: 30%; height: 50%;
   transform: translate(-50%, -100%) rotate(var(--a));
   transform-origin: 50% 100%;
   background: none; border: 0; padding: 0; cursor: pointer;
-  clip-path: polygon(50% 100%, 31% 84%, 9% 63%, 2% 43%, 8% 24%, 27% 9%, 50% 3%, 73% 9%, 92% 24%, 98% 43%, 91% 63%, 69% 84%);
-  -webkit-tap-highlight-color: transparent; outline: none;
-  animation: fadeup .7s var(--ease) backwards; animation-delay: calc(500ms + var(--i) * 75ms);
+  /* La zone cliquable et le contour de focus épousent l'ellipse du pétale */
+  border-radius: 50%; -webkit-tap-highlight-color: transparent;
+  animation: petbloom .7s cubic-bezier(.2,.9,.3,1) backwards;
+  animation-delay: calc(var(--i) * .07s);
 }
-/* Ancienne forme en ellipse des pétales : remplacée par le tracé SVG. */
-.pet__shape { display: none; }
+@keyframes petbloom {
+  from { transform: translate(-50%, -100%) rotate(var(--a)) scale(.2); opacity: 0; }
+  to   { transform: translate(-50%, -100%) rotate(var(--a)) scale(1); opacity: 1; }
+}
+.pet__shape {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: linear-gradient(180deg, var(--green-300), var(--green-600));
+  box-shadow: inset 0 -10px 22px rgba(0, 51, 34,.18), 0 10px 22px -12px rgba(0, 134, 81,.5);
+  opacity: .82;
+  transition: transform .4s cubic-bezier(.2,.8,.2,1), opacity .3s, filter .3s, box-shadow .3s;
+  transform-origin: 50% 100%;
+}
+.pet:hover .pet__shape { opacity: 1; transform: scale(1.05); }
+.pet.is-active .pet__shape {
+  opacity: 1; filter: saturate(1.12) brightness(1.05);
+  background: linear-gradient(180deg, var(--green-400), var(--green-700));
+  box-shadow: inset 0 -10px 22px rgba(0, 51, 34,.2), 0 14px 26px -10px rgba(0, 134, 81,.7),
+              0 0 0 2px rgba(255,255,255,.5);
+  transform: scaleY(1.07) scaleX(1.03);
+}
 .pet__label {
-  position: absolute; top: 12.5%; left: 50%;
+  position: absolute; top: 15%; left: 50%;
   transform: translateX(-50%) rotate(calc(-1 * var(--a)));
-  display: flex; flex-direction: column; align-items: center; gap: .2em;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
   /* Le libellé est posé sur la POINTE du pétale, c'est-à-dire son extrémité
-     claire : en blanc il tombait à 1,4:1, illisible. En vert profond il reste
-     au-dessus de 7:1, pétale actif compris. */
-  color: var(--green-950); pointer-events: none;
-  text-shadow: 0 1px 3px rgba(255, 255, 255, .55);
-  transition: transform .5s var(--spring);
+     claire : en blanc il tombait à 1,4:1, illisible. En vert profond il monte
+     à 9,3:1 au repos et 6,9:1 sur le pétale actif. */
+  color: var(--green-900); pointer-events: none;
+  text-shadow: 0 1px 3px rgba(255,255,255,.6);
 }
-.pet.is-active .pet__label { transform: translateX(-50%) rotate(calc(-1 * var(--a))) scale(1.1); }
-.pet__flag { font-size: 1.5rem; font-size: clamp(1.15rem, 6.2cqi, 2rem); line-height: 1; filter: drop-shadow(0 2px 3px rgba(0, 51, 34, .25)); }
+.pet__flag { font-size: 1.5rem; line-height: 1; }
 .pet__name {
-  font-family: var(--font-ui); font-weight: 600; font-size: .72rem; font-size: clamp(.62rem, 2.9cqi, .9rem);
+  font-family: var(--font-ui); font-weight: 500; font-size: .72rem;
   letter-spacing: .04em; white-space: nowrap;
 }
 
@@ -2221,50 +2206,41 @@ body.welcome { overflow: hidden; }
   position: absolute; left: 50%; top: 50%; z-index: 3;
   transform: translate(-50%, -50%);
   width: 40%; aspect-ratio: 1; border-radius: 50%; cursor: pointer;
-  border: 0; background: radial-gradient(circle at 40% 30%, #fff 0%, #fff 48%, var(--green-50) 100%);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, .95), 0 0 0 8px rgba(255, 255, 255, .5),
-    0 26px 50px -20px rgba(0, 51, 34, .6), inset 0 -12px 26px rgba(0, 189, 102, .14);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2em;
-  transition: transform .4s var(--spring), box-shadow .3s;
-  animation: petbloom .8s var(--spring) .55s backwards;
+  border: 0; background: radial-gradient(circle at 42% 34%, #fff, var(--green-50));
+  box-shadow: 0 20px 46px -18px rgba(0, 51, 34,.55), inset 0 0 0 7px rgba(255,255,255,.6);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  transition: transform .3s, box-shadow .3s;
+  animation: bloomin .7s cubic-bezier(.2,.9,.3,1) .5s backwards;
 }
-@keyframes petbloom {
-  from { transform: translate(-50%, -50%) scale(.2); opacity: 0; }
-  to   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-}
-.bloom:hover {
-  transform: translate(-50%, -50%) scale(1.04);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, .95), 0 0 0 10px rgba(255, 255, 255, .6),
-    0 32px 58px -20px rgba(0, 51, 34, .65), inset 0 -12px 26px rgba(0, 189, 102, .2);
-}
-.bloom.pulse { animation: bloompulse .55s var(--ease); }
+/* Le cœur a sa propre éclosion : celle des pétales (petbloom) repose sur leur
+   angle, que le cœur n'a pas — elle le décentrait le temps de l'animation. */
+@keyframes bloomin { from { transform: translate(-50%, -50%) scale(.2); opacity: 0; } }
+.bloom:hover { box-shadow: 0 26px 54px -18px rgba(0, 51, 34,.6), inset 0 0 0 7px rgba(255,255,255,.8); }
+.bloom.pulse { animation: bloompulse .5s cubic-bezier(.2,.8,.2,1); }
 @keyframes bloompulse {
   0%,100% { transform: translate(-50%,-50%) scale(1); }
-  40%     { transform: translate(-50%,-50%) scale(1.08); }
+  40%     { transform: translate(-50%,-50%) scale(1.07); }
 }
-.bloom__flag { font-size: clamp(1.7rem, 4.5vw, 2.6rem); font-size: clamp(1.7rem, 10cqi, 3.1rem); line-height: 1; filter: drop-shadow(0 3px 5px rgba(0, 51, 34, .22)); }
-.bloom__lang { font-family: var(--font-display); font-weight: 500; font-size: clamp(1rem, 2.6vw, 1.45rem); font-size: clamp(1rem, 5.6cqi, 1.7rem); line-height: 1.15; color: var(--green-900); }
+.bloom__flag { font-size: clamp(1.7rem, 4.5vw, 2.6rem); line-height: 1; }
+.bloom__lang { font-family: var(--font-display); font-weight: 500; font-size: clamp(1rem, 2.6vw, 1.45rem); color: var(--green-900); }
+/* Dégradé à partir du palier 700 (et non 600 comme à l'origine) : en dessous,
+   le blanc ne tient pas le contraste AA sur un texte aussi petit. */
 .bloom__enter {
   font-family: var(--font-ui); text-transform: uppercase; letter-spacing: .16em;
-  font-size: .64rem; font-size: clamp(.6rem, 2.6cqi, .78rem); font-weight: 600; color: #fff; margin-top: .45em;
-  background: linear-gradient(135deg, var(--green-700), var(--green-900));
-  padding: .5em 1.15em; border-radius: 999px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 8px 18px -8px rgba(0, 134, 81, .7);
-  transition: transform .3s var(--spring), box-shadow .3s;
+  font-size: .64rem; font-weight: 600; color: #fff; margin-top: .35rem;
+  background: linear-gradient(135deg, var(--green-700), var(--green-800));
+  padding: .4em 1em; border-radius: 999px; box-shadow: 0 8px 18px -8px rgba(0, 134, 81,.6);
 }
-.bloom:hover .bloom__enter { transform: scale(1.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 12px 22px -8px rgba(0, 134, 81, .85); }
 
 .welcome__skip {
   background: none; border: 0; cursor: pointer; margin-top: .6rem;
-  font-family: var(--font-ui); font-size: .85rem; color: var(--muted);
+  font-family: var(--font-ui); font-size: .82rem; color: var(--muted);
   text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--green-300);
   transition: color .2s; animation: fadeup .8s var(--ease) 1.2s backwards;
 }
-.welcome__skip:hover { color: var(--green-800); }
+.welcome__skip:hover { color: var(--green-700); }
 
-/* Entrée : les pétales s'ouvrent, le cœur de la fleur envahit l'écran, puis
+/* Entrée : les pétales s'effacent, le cœur de la fleur envahit l'écran, puis
    la page d'accueil apparaît. */
 .welcome__veil {
   position: fixed; inset: 0; z-index: 50; pointer-events: none;
@@ -2276,13 +2252,14 @@ body.welcome { overflow: hidden; }
    grand couvrirait l'écran dès le premier tiers de l'animation. */
 body.is-leaving .welcome__veil { clip-path: circle(78vmax at var(--vx, 50%) var(--vy, 50%)); }
 body.is-leaving .flower { animation: none; }
-body.is-leaving .petal { --k: 1.5; opacity: 0; transition: transform .6s var(--ease), opacity .45s; }
-body.is-leaving .petal-on, body.is-leaving .flower.is-ready .petal-on { opacity: 0; transition: opacity .3s; }
+body.is-leaving .pet__shape, body.is-leaving .pet.is-active .pet__shape {
+  transform: scale(1.3); opacity: 0; transition: transform .6s var(--ease), opacity .45s;
+}
 body.is-leaving .pet__label, body.is-leaving .welcome__choose, body.is-leaving .welcome__skip { opacity: 0; transition: opacity .25s; }
 
 @media (max-width: 420px) {
-  .pet__name { font-size: .62rem; font-size: clamp(.58rem, 3cqi, .9rem); }
-  .pet__flag { font-size: 1.2rem; font-size: clamp(1.1rem, 6.4cqi, 2rem); }
+  .pet__name { font-size: .62rem; }
+  .pet__flag { font-size: 1.2rem; }
 }
 
 /* =========================================================================
