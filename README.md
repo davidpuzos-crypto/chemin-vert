@@ -4,11 +4,13 @@ Site du mouvement humaniste **Chemin Vert** : une charte de valeurs universelles
 que chacun peut **signer** (une simple adresse e-mail), un **compteur** public de
 signataires, et une **boutique** vitrine.
 
-Le site est **multilingue** (7 langues, dont l'arabe en RTL), avec détection
-automatique de la langue du navigateur, un design vert « nature » et des
+Le site est **multilingue** (7 langues, dont l'arabe en RTL) : chaque page existe
+dans chaque langue, à sa propre adresse. Un design vert « nature » et des
 animations soignées (fonds animés, transparences, révélations au scroll).
 
-> Site 100 % statique (HTML / CSS / JavaScript, sans étape de build).
+> Site 100 % statique (HTML / CSS / JavaScript). Une seule étape de
+> préparation, automatique à chaque mise en ligne : l'écriture des pages de
+> chaque langue (voir « Langues » plus bas).
 > Les signatures sont stockées dans **Firebase / Firestore** (offre gratuite),
 > et **écrites uniquement depuis le serveur** : les règles refusent toute
 > écriture venant d'un navigateur → voir [`BOUTIQUE-SETUP.md`](BOUTIQUE-SETUP.md) § 11.
@@ -32,12 +34,18 @@ animations soignées (fonds animés, transparences, révélations au scroll).
 ├── mentions-legales.html Mentions légales
 ├── confidentialite.html  Politique de confidentialité
 ├── charte-print.html     Gabarit servant à générer les PDF de la charte
+├── en/ es/ it/ de/ tr/ ar/   Les mêmes pages dans chaque langue (écrites par
+│                         scripts/pages.mjs : ne pas les modifier à la main)
+├── sitemap.xml           Plan du site (écrit par scripts/pages.mjs)
+├── robots.txt            Consignes pour les moteurs de recherche
+├── favicon.ico / .svg, apple-touch-icon.png, site.webmanifest   Icônes du site
 ├── config.js             ⚙️  Votre config Firebase (déjà renseignée)
-├── css/style.css         Styles, animations, RTL, responsive
+├── css/style.css         Polices, styles, animations, RTL, responsive
 ├── js/
 │   ├── i18n.js           Traductions des 7 langues + moteur i18n
+│   ├── lang.js           Ramène un visiteur à la langue qu'il a choisie
 │   ├── welcome.js        Logique de la pré-page « fleur » (choix de langue)
-│   ├── layout.js         En-tête + pied de page partagés (injectés), paysage du pied
+│   ├── layout.js         Gabarits partagés : en-tête, pied de page, liste des valeurs
 │   ├── signatures.js     Lit le compteur ; signature/désinscription via /api
 │   ├── shop.js           Boutique : catalogue, panier, adresse, paiement SumUp
 │   ├── art.js            🎨 Dessins : pictogrammes des 15 valeurs, éventail, rosace
@@ -59,9 +67,18 @@ animations soignées (fonds animés, transparences, révélations au scroll).
 ├── netlify.toml          Configuration Netlify (redirections /api/*)
 ├── .env.example          Modèle des variables d'environnement (sans secret)
 ├── BOUTIQUE-SETUP.md     📖 Guide pas à pas Printful + SumUp + Brevo + Netlify
+├── scripts/
+│   ├── pages.mjs         📄 Écrit les pages de chaque langue, les balises de
+│   │                     référencement et le plan du site
+│   ├── images.mjs        Fabrique les images d'aperçu de partage et les icônes
+│   ├── partage.html      Gabarit de l'image d'aperçu de partage
+│   └── backup-signatures.mjs   Sauvegarde des signatures
 ├── assets/
 │   ├── logo.png          ⚠️  Pas encore ajouté — voir section « Logo »
-│   └── charte/           PDF de la charte, un par langue (A4)
+│   ├── charte/           PDF de la charte, un par langue (A4)
+│   ├── fonts/            Polices du site (servies par le site lui-même)
+│   ├── partage/          Image d'aperçu de partage, une par langue
+│   └── icones/           Icônes de l'écran d'accueil du téléphone, logo carré
 ├── firebase/firestore.rules  Règles de sécurité Firestore
 └── .github/workflows/    Déploiement automatique GitHub Pages
 ```
@@ -80,8 +97,8 @@ fonctionnent pas — la boutique y reste en mode vitrine
 (« la boutique ouvre bientôt »), le reste du site est parfaitement normal.
 
 Marche à suivre complète : [`BOUTIQUE-SETUP.md`](BOUTIQUE-SETUP.md) (étape 4).
-En résumé : Netlify → *Import from GitHub* → aucune commande de build →
-*Publish directory* `.`.
+En résumé : Netlify → *Import from GitHub*. Rien à saisir : la commande de
+préparation et le dossier publié sont déjà décrits dans `netlify.toml`.
 
 ### Variante sans boutique (GitHub Pages)
 
@@ -140,6 +157,66 @@ Français · English · Español · Italiano · Deutsch · Türkçe · العر�
 Textes et traductions centralisés dans [`js/i18n.js`](js/i18n.js)
 (objet `I18N`). Pour ajuster un texte, modifiez la valeur correspondante.
 
+**Chaque page a une adresse par langue.** Le français garde les adresses
+d'origine (`charte.html`) ; les autres langues ont leur dossier
+(`en/charte.html`, `ar/charte.html`…). Ces pages sont écrites par
+[`scripts/pages.mjs`](scripts/pages.mjs) à partir des textes de `i18n.js` :
+le texte est donc dans le HTML lui-même, lisible par les moteurs de recherche
+et affiché dès la première image.
+
+- **Sur Netlify, rien à faire** : le script tourne à chaque mise en ligne. Un
+  texte modifié dans `i18n.js` est publié dans toutes les pages.
+- Pour mettre aussi le dépôt à jour (ou pour un hébergement sans étape de
+  préparation), lancez `node scripts/pages.mjs`. Il ne demande aucune
+  installation, seulement Node.
+- Les fichiers à la racine (`accueil.html`, `charte.html`…) sont à la fois le
+  modèle et la version française : c'est là que l'on modifie la structure
+  d'une page. Les dossiers de langue sont entièrement réécrits à chaque
+  passage : **ne les modifiez jamais à la main.**
+
+La langue d'une page est celle de son adresse. Le site ne mémorise une langue
+que si le visiteur la choisit (sur la fleur, dans le menu, en signant ou en
+commandant) : il est alors ramené à sa langue quand il arrive par une adresse
+en français. La langue du navigateur ne sert plus qu'à présélectionner un
+pétale de la fleur.
+
+---
+
+## 🔎 Référencement et partage
+
+Ce que lisent Google et les réseaux sociaux est écrit dans chaque page par
+[`scripts/pages.mjs`](scripts/pages.mjs) :
+
+- **titre et description**, dans la langue de la page. En français, ce sont
+  des textes écrits pour cet usage, dans la table en haut du script. Dans les
+  autres langues, ils reprennent des textes déjà traduits dans `i18n.js` ;
+- **les traductions de la page** (`hreflang`) : Google propose ainsi à chacun
+  la page dans sa langue. La fleur (`/`) est la page proposée quand aucune
+  langue ne correspond ;
+- **l'aperçu de partage** (Facebook, WhatsApp, LinkedIn, X…) : titre,
+  description et image dans la langue de la page. Les images, une par langue,
+  sont dans `assets/partage/` ;
+- **les données structurées** (le mouvement, le site, la page, le fil
+  d'Ariane) et **le plan du site** (`sitemap.xml`), où la date d'une page
+  n'avance que si elle a réellement changé.
+
+Les images d'aperçu et les icônes sont fabriquées par
+[`scripts/images.mjs`](scripts/images.mjs). Il n'est à relancer que si le
+slogan (`footer.tagline`) ou la sphère change, et il a besoin de Playwright
+(indiqué en tête du script).
+
+**À faire une fois, après la mise en ligne** (cela ne peut se faire que depuis
+vos comptes) :
+
+1. Dans [Google Search Console](https://search.google.com/search-console),
+   ajoutez `cheminvert.org`, puis **Sitemaps** → `sitemap.xml`.
+2. Même chose dans [Bing Webmaster Tools](https://www.bing.com/webmasters)
+   (il peut reprendre le réglage de Google en un clic).
+3. Les réseaux gardent l'ancien aperçu en mémoire. Pour le rafraîchir :
+   [outil de Facebook](https://developers.facebook.com/tools/debug/) et
+   [outil de LinkedIn](https://www.linkedin.com/post-inspector/), en y collant
+   l'adresse de la page puis en demandant une nouvelle lecture.
+
 ---
 
 ## 🎨 Illustrations
@@ -147,6 +224,8 @@ Textes et traductions centralisés dans [`js/i18n.js`](js/i18n.js)
 Tout est dessiné en SVG, directement dans le code : aucune image à héberger,
 rien qui pèse au chargement, et tout suit les couleurs du site.
 
+- **Les polices** (Fraunces, Jost, Inter, Tajawal) sont dans `assets/fonts/` et
+  servies par le site lui-même : aucun appel à un service extérieur.
 - **La fleur des langues** (pré-page) est dessinée en CSS, dans [`css/style.css`](css/style.css) ;
   [`js/welcome.js`](js/welcome.js) en construit les pétales et gère le choix de la langue.
 - **Les pictogrammes des quinze valeurs**, l'éventail et la rosace sont dans
@@ -177,9 +256,9 @@ Pour l'installer, déposez simplement votre fichier ici :
 assets/logo.png
 ```
 
-Il apparaîtra automatiquement dans l'en-tête et le pied de page — aucune
-modification de code n'est nécessaire. (Format carré, fond transparent
-recommandé.)
+Il apparaîtra dans l'en-tête et le pied de page à la mise en ligne suivante,
+sans modification de code : `scripts/pages.mjs` remarque sa présence quand il
+prépare les pages. (Format carré, fond transparent recommandé.)
 
 ---
 

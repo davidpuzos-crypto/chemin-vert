@@ -7,6 +7,14 @@
 
 [build]
   # Le site est du HTML/CSS/JS statique à la racine : rien à compiler.
+  # Une seule étape avant la mise en ligne : écrire les pages de chaque langue
+  # (en/, es/, it/, de/, tr/, ar/) et le plan du site à partir des textes de
+  # js/i18n.js. Un texte modifié est ainsi publié partout, sans autre geste.
+  # Cette étape ne peut pas faire échouer une mise en ligne : en cas de souci,
+  # le site est publié tel qu'il est dans le dépôt (voir scripts/pages.mjs).
+  # Le « || echo » est une seconde ceinture, pour le cas où le script ne
+  # pourrait même pas démarrer.
+  command = "node scripts/pages.mjs --deploy || echo 'Préparation des pages ignorée : le site est publié tel quel.'"
   publish = "."
   functions = "netlify/functions"
 
@@ -19,6 +27,50 @@
   to = "/.netlify/functions/:splat"
   status = 200
   force = true
+
+# Adresse courte d'une langue : /en  ->  /en/accueil.html
+[[redirects]]
+  from = "/en"
+  to = "/en/accueil.html"
+  status = 301
+[[redirects]]
+  from = "/es"
+  to = "/es/accueil.html"
+  status = 301
+[[redirects]]
+  from = "/it"
+  to = "/it/accueil.html"
+  status = 301
+[[redirects]]
+  from = "/de"
+  to = "/de/accueil.html"
+  status = 301
+[[redirects]]
+  from = "/tr"
+  to = "/tr/accueil.html"
+  status = 301
+[[redirects]]
+  from = "/ar"
+  to = "/ar/accueil.html"
+  status = 301
+
+# Le français est la langue des adresses sans dossier : /fr/charte.html
+# n'existe pas, on conduit à /charte.html.
+[[redirects]]
+  from = "/fr"
+  to = "/accueil.html"
+  status = 301
+[[redirects]]
+  from = "/fr/*"
+  to = "/:splat"
+  status = 301
+
+# Les polices ne changent jamais (un nouveau dessin porterait un autre nom) :
+# le navigateur peut les garder un an sans redemander.
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
   for = "/*"
@@ -33,11 +85,10 @@
     Cross-Origin-Opener-Policy = "same-origin"
     # Liste blanche stricte. Aucun script en ligne n'est autorisé : c'est ce qui
     # rend une injection inexploitable même si une faille d'échappement passait.
-    #   www.gstatic.com      : SDK Firebase
-    #   fonts.googleapis.com : feuille de style des polices
-    #   fonts.gstatic.com    : fichiers de polices
-    #   files.cdn.printful.com : visuels des produits
-    #   *.googleapis.com     : Firestore (lecture du compteur)
+    # Scripts, styles et polices viennent du site lui-même, et de nulle part
+    # ailleurs. Deux exceptions seulement :
+    #   files.cdn.printful.com   : visuels des produits de la boutique
+    #   firestore.googleapis.com : lecture du compteur de signatures
     # Le paiement se fait sur la page de SumUp, vers laquelle le navigateur est
     # redirigé : c'est une navigation, pas un chargement, donc rien à ouvrir ici.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://files.cdn.printful.com; connect-src 'self' https://firestore.googleapis.com https://*.googleapis.com wss://*.firestore.googleapis.com; form-action 'self'; frame-ancestors 'self'; base-uri 'none'; object-src 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://files.cdn.printful.com; connect-src 'self' https://firestore.googleapis.com; form-action 'self'; frame-ancestors 'self'; base-uri 'none'; object-src 'none'"

@@ -85,17 +85,11 @@
   }
 
   /* ---------------- Chargement du catalogue ---------------- */
+  /* Les fiches en attente sont déjà dans la page quand elle a été préparée
+     (scripts/pages.mjs) : on ne les réécrit que si elles manquent. */
   function skeletons(n) {
-    grid.innerHTML = Array.from({ length: n }, () => `
-      <article class="product product--skeleton" aria-hidden="true">
-        <div class="sk sk--visual"></div>
-        <div class="product__body">
-          <div class="sk sk--line sk--title"></div>
-          <div class="sk sk--line sk--short"></div>
-          <div class="sk sk--pills"></div>
-          <div class="sk sk--btn"></div>
-        </div>
-      </article>`).join("");
+    if (grid.querySelectorAll(".product--skeleton").length === n) return;
+    grid.innerHTML = Layout.skeletons(n);
   }
 
   /* Boutique fermée, ou catalogue injoignable : même rendu dans les deux cas.
@@ -712,6 +706,9 @@
         // SumUp ne ramène pas le client sur le site de lui-même : on note la
         // commande en cours pour vider le panier à sa prochaine visite.
         try { localStorage.setItem(PENDING_KEY, JSON.stringify({ ref: data.reference, at: Date.now() })); } catch {}
+        // La langue dans laquelle on commande est mémorisée : au retour du
+        // paiement, la page de remerciement s'ouvre dans cette langue.
+        I18nEngine.remember(I18nEngine.current);
         window.location.href = data.url;
         return true;
       }

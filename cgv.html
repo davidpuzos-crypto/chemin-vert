@@ -1,36 +1,55 @@
 <!DOCTYPE html>
 <html lang="fr" dir="ltr">
 <head>
+  <!-- En-tête écrit par scripts/pages.mjs : toute modification faite ici à la main
+       sera écrasée. Les titres et descriptions se règlent dans ce script. -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Conditions générales de vente — Chemin Vert</title>
   <meta name="description" content="Conditions générales de vente de la boutique du Chemin Vert : prix, livraison, droit de rétractation de 14 jours, garanties légales." />
+  <meta name="robots" content="max-image-preview:large" />
   <meta name="theme-color" content="#14713c" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='38%25' cy='30%25' r='78%25'%3E%3Cstop offset='0' stop-color='%23c9ffd6'/%3E%3Cstop offset='.34' stop-color='%2317d978'/%3E%3Cstop offset='.78' stop-color='%23008651'/%3E%3Cstop offset='1' stop-color='%2300382a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15.5' fill='url(%23g)'/%3E%3Cellipse cx='11.5' cy='9.5' rx='4.4' ry='2.8' fill='%23fff' fill-opacity='.75' transform='rotate(-24 11.5 9.5)'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&family=Jost:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
-<!-- Partage social et indexation -->
-  <!-- Ces valeurs sont celles que lisent Google et les robots des réseaux
-       sociaux : ils n'exécutent pas le JavaScript, donc le moteur i18n ne les
-       remplace que pour le visiteur, sans effet sur l'indexation. -->
+  <!-- Icônes : onglet du navigateur, résultats de recherche, écran d'accueil du téléphone -->
+  <link rel="icon" href="favicon.ico" sizes="48x48" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+  <!-- Adresse de référence de cette page, et la même page dans chaque langue -->
   <link rel="canonical" href="https://cheminvert.org/cgv.html" />
+  <link rel="alternate" hreflang="fr" href="https://cheminvert.org/cgv.html" />
+  <link rel="alternate" hreflang="en" href="https://cheminvert.org/en/cgv.html" />
+  <link rel="alternate" hreflang="es" href="https://cheminvert.org/es/cgv.html" />
+  <link rel="alternate" hreflang="it" href="https://cheminvert.org/it/cgv.html" />
+  <link rel="alternate" hreflang="de" href="https://cheminvert.org/de/cgv.html" />
+  <link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/cgv.html" />
+  <link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/cgv.html" />
+  <link rel="alternate" hreflang="x-default" href="https://cheminvert.org/cgv.html" />
+  <!-- Aperçu affiché quand la page est partagée (Facebook, WhatsApp, LinkedIn, X…) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Chemin Vert" />
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:url" content="https://cheminvert.org/cgv.html" />
   <meta property="og:title" content="Conditions générales de vente — Chemin Vert" />
   <meta property="og:description" content="Prix, livraison, droit de rétractation de 14 jours et garanties légales de la boutique du Chemin Vert." />
-  <meta property="og:image" content="https://cheminvert.org/assets/og-image.png" />
-  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image" content="https://cheminvert.org/assets/partage/chemin-vert-fr.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Chemin Vert — Reprenons le chemin des valeurs qui nous unissent" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Conditions générales de vente — Chemin Vert" />
   <meta name="twitter:description" content="Prix, livraison, droit de rétractation de 14 jours et garanties légales de la boutique du Chemin Vert." />
-  <meta name="twitter:image" content="https://cheminvert.org/assets/og-image.png" />
+  <meta name="twitter:image" content="https://cheminvert.org/assets/partage/chemin-vert-fr.jpg" />
+  <meta name="twitter:image:alt" content="Chemin Vert — Reprenons le chemin des valeurs qui nous unissent" />
+  <!-- Données structurées : décrivent le site et la page aux moteurs de recherche.
+       Ce n'est pas du script exécutable, la politique de sécurité le laisse passer. -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://cheminvert.org/#site","url":"https://cheminvert.org/","name":"Chemin Vert","description":"Une charte de quinze valeurs humaines universelles, que chacun peut signer.","inLanguage":["fr","en","es","it","de","tr","ar"],"publisher":{"@id":"https://cheminvert.org/#org"}},{"@type":"Organization","@id":"https://cheminvert.org/#org","name":"Chemin Vert","alternateName":["Mouvement Chemin Vert","الطريق الأخضر"],"url":"https://cheminvert.org/","logo":{"@type":"ImageObject","url":"https://cheminvert.org/assets/icones/icone-512.png","width":512,"height":512},"image":"https://cheminvert.org/assets/partage/chemin-vert-fr.jpg","email":"contact@cheminvert.org","description":"Un mouvement humaniste réuni autour d'une charte de quinze valeurs universelles : légalité et éthique, amour, respect et fraternité."},{"@type":"WebPage","@id":"https://cheminvert.org/cgv.html#page","url":"https://cheminvert.org/cgv.html","name":"Conditions générales de vente — Chemin Vert","description":"Conditions générales de vente de la boutique du Chemin Vert : prix, livraison, droit de rétractation de 14 jours, garanties légales.","inLanguage":"fr","isPartOf":{"@id":"https://cheminvert.org/#site"},"about":{"@id":"https://cheminvert.org/#org"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://cheminvert.org/assets/partage/chemin-vert-fr.jpg","width":1200,"height":630},"breadcrumb":{"@id":"https://cheminvert.org/cgv.html#fil"}},{"@type":"BreadcrumbList","@id":"https://cheminvert.org/cgv.html#fil","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://cheminvert.org/accueil.html"},{"@type":"ListItem","position":2,"name":"Conditions générales de vente","item":"https://cheminvert.org/cgv.html"}]}]}</script>
+  <script src="js/lang.js" async></script>
   <link rel="stylesheet" href="css/style.css" />
+  <noscript><style>.reveal, .value { opacity: 1 !important; transform: none !important; } .lang:hover .lang__menu, .lang:focus-within .lang__menu { opacity: 1; visibility: visible; transform: none; }</style></noscript>
 </head>
 <body data-page="legal" data-title-key="legal.cgv">
   <div class="bg-aurora" aria-hidden="true">
@@ -38,14 +57,48 @@
     <div class="bg-leaves" id="leaves"></div>
   </div>
 
-  <div id="site-header"></div>
+  <div id="site-header" data-static="fr|1">
+    <header class="nav" id="nav">
+      <a href="accueil.html" class="nav__brand no-logo" aria-label="Chemin Vert">
+        
+        <span class="nav__name">Chemin&nbsp;Vert</span>
+      </a>
+
+      <nav class="nav__links" id="navLinks">
+        <a href="accueil.html"  data-nav="home"    data-i18n="nav.home">Accueil</a>
+        <a href="charte.html"   data-nav="charter" data-i18n="nav.charter">La charte</a>
+        <a href="adherer.html"  data-nav="join"    data-i18n="nav.join">Adhérer</a>
+        <a href="boutique.html" data-nav="shop"    data-i18n="nav.shop">Boutique</a>
+      </nav>
+
+      <div class="nav__actions">
+        <div class="lang" id="lang">
+          <button class="lang__btn" id="langBtn" aria-expanded="false" aria-controls="langMenu">
+            <span class="lang__flag" id="langFlag">🇫🇷</span>
+            <span class="lang__code" id="langCode">FR</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <ul class="lang__menu" id="langMenu"><li><a href="cgv.html" hreflang="fr" lang="fr" data-lang="fr" class="active" aria-current="true"><span class="flag">🇫🇷</span><span>Français</span></a></li><li><a href="en/cgv.html" hreflang="en" lang="en" data-lang="en"><span class="flag">🇬🇧</span><span>English</span></a></li><li><a href="es/cgv.html" hreflang="es" lang="es" data-lang="es"><span class="flag">🇪🇸</span><span>Español</span></a></li><li><a href="it/cgv.html" hreflang="it" lang="it" data-lang="it"><span class="flag">🇮🇹</span><span>Italiano</span></a></li><li><a href="de/cgv.html" hreflang="de" lang="de" data-lang="de"><span class="flag">🇩🇪</span><span>Deutsch</span></a></li><li><a href="tr/cgv.html" hreflang="tr" lang="tr" data-lang="tr"><span class="flag">🇹🇷</span><span>Türkçe</span></a></li><li><a href="ar/cgv.html" hreflang="ar" lang="ar" data-lang="ar"><span class="flag">🇸🇾</span><span>العربية</span></a></li></ul>
+        </div>
+
+        <a href="adherer.html" class="btn btn--sm btn--primary nav__cta">
+          <span data-i18n="nav.join">Adhérer</span>
+          <span class="nav__cta-count js-counter" aria-hidden="true">—</span>
+        </a>
+
+        <button class="nav__burger" id="burger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+  </div>
 
   <main>
     <header class="page-head">
       <div class="container">
         <p class="tag reveal" data-i18n="legal.tag">Informations légales</p>
         <h1 class="page-head__title reveal" data-i18n="legal.cgv">Conditions générales de vente</h1>
-        <p class="section__intro section__intro--center reveal" data-i18n="legal.fr_only"></p>
+        <p class="section__intro section__intro--center reveal" data-i18n="legal.fr_only">Ce document est publié en français : il répond à une obligation du droit français, et la traduction approximative d'un texte juridique vaudrait moins que l'original.</p>
       </div>
     </header>
 
@@ -57,10 +110,10 @@
         <div class="shop-notice reveal">
           <div class="shop-notice__text">
             <strong data-i18n="priv.sum_title">L'essentiel</strong>
-            <p data-i18n="cgv.sum_1"></p>
-            <p data-i18n="cgv.sum_2"></p>
-            <p data-i18n="cgv.sum_3"></p>
-            <p data-i18n="cgv.sum_4"></p>
+            <p data-i18n="cgv.sum_1">Les prix sont affichés toutes taxes comprises. Les frais de port sont calculés selon votre adresse et affichés avant le paiement.</p>
+            <p data-i18n="cgv.sum_2">Chaque article est fabriqué à la demande par notre partenaire Printful, puis expédié directement chez vous.</p>
+            <p data-i18n="cgv.sum_3">Vous disposez de 14 jours après réception pour changer d'avis et être remboursé, sans avoir à vous justifier.</p>
+            <p data-i18n="cgv.sum_4">Une question ou un problème avec votre commande ? Écrivez à contact@cheminvert.org.</p>
             <p><a href="retractation.html" data-i18n="legal.withdraw">Renoncer au contrat ici</a></p>
           </div>
         </div>
@@ -352,15 +405,79 @@
     </section>
   </main>
 
-  <div id="site-footer"></div>
+  <div id="site-footer" data-static="fr|1">
+    <footer class="footer">
+      <div class="footer__land" aria-hidden="true">
+        <svg viewBox="0 0 1440 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="ldSun" cx="38%" cy="30%" r="78%">
+              <stop offset="0" stop-color="#f1fff4"/><stop offset=".28" stop-color="#8dffb3"/>
+              <stop offset=".66" stop-color="#17d978"/><stop offset="1" stop-color="#00a05c"/>
+            </radialGradient>
+            <radialGradient id="ldGlow">
+              <stop offset="0" stop-color="#00f671" stop-opacity=".42"/><stop offset="1" stop-color="#00f671" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="ldFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6fbd1"/><stop offset="1" stop-color="#93f0ae"/></linearGradient>
+            <linearGradient id="ldMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#52e392"/><stop offset="1" stop-color="#12b866"/></linearGradient>
+            <linearGradient id="ldNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00a05c"/><stop offset="1" stop-color="#006841"/></linearGradient>
+          </defs>
+          <circle class="ld-glow" cx="930" cy="112" r="210" fill="url(#ldGlow)"/>
+          <circle class="ld-sun" cx="930" cy="112" r="60" fill="url(#ldSun)"/>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-  <script src="config.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/signatures.js"></script>
-  <script src="js/art.js"></script>
-  <script src="js/app.js"></script>
+          <path fill="url(#ldFar)" d="M0 152C150 112 320 104 480 134S800 176 1000 142s300-42 440-14v122H0z"/>
+          <g fill="#5fdc97">
+            <ellipse cx="1236" cy="96" rx="6" ry="19"/><ellipse cx="1254" cy="100" rx="5" ry="15"/>
+            <ellipse cx="402" cy="100" rx="6" ry="18"/>
+          </g>
+          <path fill="#eafff0" fill-opacity=".9" d="M852 204c10-16 30-32 44-48l5 1c-10 18-30 34-36 50z"/>
+
+          <path fill="url(#ldMid)" d="M0 196C190 152 380 152 560 180s340 26 530-8 250-20 350 2v76H0z"/>
+          <g>
+            <rect x="282.5" y="146" width="3" height="16" rx="1.5" fill="#006841"/><circle cx="284" cy="140" r="13" fill="#00a05c"/>
+            <rect x="312.5" y="150" width="3" height="14" rx="1.5" fill="#006841"/><circle cx="314" cy="146" r="10" fill="#008651"/>
+            <rect x="1180.5" y="148" width="3" height="16" rx="1.5" fill="#006841"/><circle cx="1182" cy="142" r="12" fill="#00a05c"/>
+          </g>
+          <path fill="#eafff0" fill-opacity=".92" d="M770 232c22-12 58-18 76-33l12 1c-14 17-46 24-62 34z"/>
+
+          <path fill="url(#ldNear)" d="M0 232c220-34 480-24 700-8s420-8 740-22v48H0z"/>
+          <path fill="#eafff0" d="M548 250c50-12 150-12 196-24l22 2c-30 16-90 18-116 22z"/>
+        </svg>
+      </div>
+      <div class="container footer__inner">
+        <div class="footer__brand no-logo">
+          
+          <div>
+            <strong>Chemin Vert</strong>
+            <p data-i18n="footer.tagline">Reprenons le chemin des valeurs qui nous unissent.</p>
+          </div>
+        </div>
+        <nav class="footer__nav">
+          <a href="accueil.html"  data-i18n="nav.home">Accueil</a>
+          <a href="charte.html"   data-i18n="nav.charter">La charte</a>
+          <a href="adherer.html"  data-i18n="nav.join">Adhérer</a>
+          <a href="boutique.html" data-i18n="nav.shop">Boutique</a>
+        </nav>
+        <div class="footer__meta">
+          <p class="footer__rights">© <span id="year">2026</span> Chemin Vert — <span data-i18n="footer.rights">Tous droits réservés.</span></p>
+          <p class="footer__legal">
+            <a href="mentions-legales.html" data-i18n="legal.mentions">Mentions légales</a>
+            <span aria-hidden="true">·</span>
+            <a href="confidentialite.html" data-i18n="legal.privacy">Politique de confidentialité</a>
+            <span aria-hidden="true">·</span>
+            <a href="cgv.html" data-i18n="legal.cgv">Conditions générales de vente</a>
+            <span aria-hidden="true">·</span>
+            <a href="retractation.html" data-i18n="legal.withdraw">Renoncer au contrat ici</a>
+          </p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="config.js" defer></script>
+  <script src="js/i18n.js" defer></script>
+  <script src="js/layout.js" defer></script>
+  <script src="js/signatures.js" defer></script>
+  <script src="js/art.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>

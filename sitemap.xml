@@ -1,57 +1,690 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<!-- Plan du site, écrit par scripts/pages.mjs : chaque page, dans chaque langue,
+     avec ses traductions. Ne pas modifier à la main. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://cheminvert.org/</loc>
-    <lastmod>2026-10-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/" />
   </url>
   <url>
     <loc>https://cheminvert.org/accueil.html</loc>
-    <lastmod>2026-10-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/en/accueil.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/es/accueil.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/it/accueil.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/de/accueil.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/tr/accueil.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/ar/accueil.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/accueil.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/" />
   </url>
   <url>
     <loc>https://cheminvert.org/charte.html</loc>
-    <lastmod>2026-10-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/charte.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/charte.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/charte.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/charte.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/charte.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/charte.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/charte.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/charte.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/en/charte.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/charte.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/charte.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/charte.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/charte.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/charte.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/charte.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/charte.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/charte.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/es/charte.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/charte.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/charte.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/charte.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/charte.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/charte.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/charte.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/charte.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/charte.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/it/charte.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/charte.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/charte.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/charte.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/charte.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/charte.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/charte.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/charte.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/charte.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/de/charte.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/charte.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/charte.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/charte.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/charte.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/charte.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/charte.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/charte.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/charte.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/tr/charte.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/charte.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/charte.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/charte.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/charte.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/charte.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/charte.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/charte.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/charte.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/ar/charte.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/charte.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/charte.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/charte.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/charte.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/charte.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/charte.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/charte.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/charte.html" />
   </url>
   <url>
     <loc>https://cheminvert.org/adherer.html</loc>
-    <lastmod>2026-10-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/adherer.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/en/adherer.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/adherer.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/es/adherer.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/adherer.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/it/adherer.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/adherer.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/de/adherer.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/adherer.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/tr/adherer.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/adherer.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/ar/adherer.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/adherer.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/adherer.html" />
   </url>
   <url>
     <loc>https://cheminvert.org/boutique.html</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/boutique.html" />
   </url>
   <url>
-    <loc>https://cheminvert.org/mentions-legales.html</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
+    <loc>https://cheminvert.org/en/boutique.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/boutique.html" />
   </url>
   <url>
-    <loc>https://cheminvert.org/confidentialite.html</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
+    <loc>https://cheminvert.org/es/boutique.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/boutique.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/it/boutique.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/boutique.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/de/boutique.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/boutique.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/tr/boutique.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/boutique.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/ar/boutique.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/boutique.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/boutique.html" />
   </url>
   <url>
     <loc>https://cheminvert.org/cgv.html</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/cgv.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/en/cgv.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/cgv.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/es/cgv.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/cgv.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/it/cgv.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/cgv.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/de/cgv.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/cgv.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/tr/cgv.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/cgv.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/ar/cgv.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/cgv.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/cgv.html" />
   </url>
   <url>
     <loc>https://cheminvert.org/retractation.html</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/retractation.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/en/retractation.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/retractation.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/es/retractation.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/retractation.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/it/retractation.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/retractation.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/de/retractation.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/retractation.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/tr/retractation.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/retractation.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/ar/retractation.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/retractation.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/retractation.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/mentions-legales.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/mentions-legales.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/en/mentions-legales.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/mentions-legales.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/es/mentions-legales.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/mentions-legales.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/it/mentions-legales.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/mentions-legales.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/de/mentions-legales.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/mentions-legales.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/tr/mentions-legales.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/mentions-legales.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/ar/mentions-legales.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/mentions-legales.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/mentions-legales.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/confidentialite.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/confidentialite.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/en/confidentialite.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/confidentialite.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/es/confidentialite.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/confidentialite.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/it/confidentialite.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/confidentialite.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/de/confidentialite.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/confidentialite.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/tr/confidentialite.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/confidentialite.html" />
+  </url>
+  <url>
+    <loc>https://cheminvert.org/ar/confidentialite.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://cheminvert.org/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://cheminvert.org/en/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://cheminvert.org/es/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://cheminvert.org/it/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://cheminvert.org/de/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://cheminvert.org/tr/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://cheminvert.org/ar/confidentialite.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://cheminvert.org/confidentialite.html" />
   </url>
 </urlset>
+<!-- empreintes {"https://cheminvert.org/":"f6b1dce953fe","https://cheminvert.org/accueil.html":"f09db3e70802","https://cheminvert.org/en/accueil.html":"96e837e9e1ed","https://cheminvert.org/es/accueil.html":"3a3610c9cd6d","https://cheminvert.org/it/accueil.html":"a6b242c420aa","https://cheminvert.org/de/accueil.html":"f7d28669c31c","https://cheminvert.org/tr/accueil.html":"0d5fb5dbc118","https://cheminvert.org/ar/accueil.html":"cba0c31bfe19","https://cheminvert.org/charte.html":"ce09027f84eb","https://cheminvert.org/en/charte.html":"03175cd512ba","https://cheminvert.org/es/charte.html":"145c3e927b5f","https://cheminvert.org/it/charte.html":"52efcb8b62cb","https://cheminvert.org/de/charte.html":"98fc3ca3a1b5","https://cheminvert.org/tr/charte.html":"5a11eae070e9","https://cheminvert.org/ar/charte.html":"f7630e71e06b","https://cheminvert.org/adherer.html":"d269e161d818","https://cheminvert.org/en/adherer.html":"a173c6e540f8","https://cheminvert.org/es/adherer.html":"afd44e020ded","https://cheminvert.org/it/adherer.html":"cd9f1fd7faa6","https://cheminvert.org/de/adherer.html":"61c3ff301346","https://cheminvert.org/tr/adherer.html":"a626743e48d2","https://cheminvert.org/ar/adherer.html":"5976458374ec","https://cheminvert.org/boutique.html":"725d5f67f139","https://cheminvert.org/en/boutique.html":"4b16544f2437","https://cheminvert.org/es/boutique.html":"6a5a44704d74","https://cheminvert.org/it/boutique.html":"e0c4615b8d97","https://cheminvert.org/de/boutique.html":"11a2ca17d50e","https://cheminvert.org/tr/boutique.html":"09f3e034eab9","https://cheminvert.org/ar/boutique.html":"e6b6e35eeca8","https://cheminvert.org/cgv.html":"90280e38fb4f","https://cheminvert.org/en/cgv.html":"a70caec40a33","https://cheminvert.org/es/cgv.html":"d50730f14655","https://cheminvert.org/it/cgv.html":"fcb1d6ccd5ce","https://cheminvert.org/de/cgv.html":"5133330e0fd5","https://cheminvert.org/tr/cgv.html":"3d30c75cfe43","https://cheminvert.org/ar/cgv.html":"268608fd7047","https://cheminvert.org/retractation.html":"1c79d338b607","https://cheminvert.org/en/retractation.html":"794c2ba0456d","https://cheminvert.org/es/retractation.html":"432ef6d794fd","https://cheminvert.org/it/retractation.html":"c6d0881dfbdf","https://cheminvert.org/de/retractation.html":"b20795392f3e","https://cheminvert.org/tr/retractation.html":"4dd233362140","https://cheminvert.org/ar/retractation.html":"4dfffc831824","https://cheminvert.org/mentions-legales.html":"7b2158c94a92","https://cheminvert.org/en/mentions-legales.html":"b645683e4fa9","https://cheminvert.org/es/mentions-legales.html":"390394cea18a","https://cheminvert.org/it/mentions-legales.html":"550284cdc69c","https://cheminvert.org/de/mentions-legales.html":"1514bc1dd68d","https://cheminvert.org/tr/mentions-legales.html":"d1e5917af38d","https://cheminvert.org/ar/mentions-legales.html":"66eaeb239d7c","https://cheminvert.org/confidentialite.html":"22265b7f0965","https://cheminvert.org/en/confidentialite.html":"3cc451adb9b5","https://cheminvert.org/es/confidentialite.html":"05af31e046d0","https://cheminvert.org/it/confidentialite.html":"07da66c25153","https://cheminvert.org/de/confidentialite.html":"7b9325c19e1f","https://cheminvert.org/tr/confidentialite.html":"564391aeadce","https://cheminvert.org/ar/confidentialite.html":"7e67f604f77c"} -->

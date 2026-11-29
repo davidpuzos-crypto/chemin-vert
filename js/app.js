@@ -60,17 +60,27 @@
   const langFlag = document.getElementById("langFlag");
   const langCode = document.getElementById("langCode");
 
-  Object.entries(I18N.languages).forEach(([code, meta]) => {
-    const li = document.createElement("li");
-    li.setAttribute("role", "option");
-    li.dataset.lang = code;
-    li.innerHTML = `<span class="flag">${flagOf(code, meta)}</span><span>${meta.label}</span>`;
-    li.addEventListener("click", () => {
+  /* Le menu est écrit par Layout.header() : un lien par langue. Quand la page
+     existe à une adresse par langue, le lien y mène ; on se contente de
+     mémoriser le choix. Sinon, la page est traduite sur place. */
+  const langLinks = () => langMenu.querySelectorAll("a[data-lang]");
+  langLinks().forEach(a => {
+    const code = a.dataset.lang;
+    const meta = I18N.languages[code];
+    const flag = a.querySelector(".flag");
+    if (flag) flag.textContent = flagOf(code, meta);   // code de la langue là où les drapeaux n'existent pas
+    const url = I18nEngine.urlFor(code);
+    // On reste au même endroit de la même page : paramètres et ancre suivent.
+    if (url) a.setAttribute("href", url + location.search + location.hash);
+    a.addEventListener("click", e => {
+      if (url && code === I18nEngine.current) { e.preventDefault(); return; }   // déjà dans cette langue
+      I18nEngine.remember(code);
+      if (url) return;                                  // le lien fait le reste
+      e.preventDefault();
       I18nEngine.apply(code);
       lang.classList.remove("open");
       langBtn.setAttribute("aria-expanded", "false");
     });
-    langMenu.appendChild(li);
   });
 
   langBtn.addEventListener("click", e => {
@@ -82,60 +92,49 @@
     lang.classList.remove("open");
     langBtn.setAttribute("aria-expanded", "false");
   });
+  // Échap referme le menu et rend la main au bouton
+  lang.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !lang.classList.contains("open")) return;
+    lang.classList.remove("open");
+    langBtn.setAttribute("aria-expanded", "false");
+    langBtn.focus();
+  });
 
   function refreshLangButton(code) {
     const meta = I18N.languages[code];
     langFlag.textContent = flagOf(code, meta);
     langCode.textContent = code.toUpperCase();
-    langMenu.querySelectorAll("li").forEach(li =>
-      li.classList.toggle("active", li.dataset.lang === code)
-    );
+    langLinks().forEach(a => {
+      const on = a.dataset.lang === code;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
   }
 
   /* ---------- Valeurs de la charte (rendu multilingue) ---------- */
   const valuesGrid = document.getElementById("valuesGrid");
 
+  /* Les cartes et la liste sont déjà dans le HTML quand la page a été
+     préparée (attribut data-lang) : on ne les reconstruit que si la langue
+     affichée n'est pas la bonne. */
   function renderValues(current) {
     if (!valuesGrid) return;
-    const primary = I18N.values[current];
-    const others = Object.keys(I18N.values).filter(l => l !== current).slice(0, 2);
-    valuesGrid.innerHTML = "";
-    const globe =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' +
-      '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>';
-    primary.forEach((name, i) => {
-      const alt = others.map(l => `<span>${I18N.values[l][i]}</span>`).join("");
-      const card = document.createElement("article");
-      card.className = "value";
-      card.style.transitionDelay = (i % 5) * 60 + "ms";
-      const ico = glyphOf(i);
-      card.innerHTML =
-        (ico ? `<span class="value__ico" aria-hidden="true">${ico}</span>` : "") +
-        `<span class="value__idx">${String(i + 1).padStart(2, "0")}</span>` +
-        `<h3 class="value__name">${name}</h3>` +
-        `<div class="value__alt">${alt}</div>` +
-        `<span class="value__globe">${globe}</span>`;
-      valuesGrid.appendChild(card);
-    });
+    if (valuesGrid.dataset.lang !== current || !valuesGrid.firstElementChild) {
+      valuesGrid.innerHTML = Layout.valuesGrid(current);
+      valuesGrid.dataset.lang = current;
+    }
     observeValues();
   }
 
   /* ---------- Liste des 15 valeurs sur l'accueil ---------- */
   const valuesHome = document.getElementById("valuesHome");
-  const LEAF_BULLET =
-    '<svg class="vitem__leaf" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-    '<path d="M12 2C7 4 3 8 3 14c0 4 3 8 9 8 0-6-1-9-4-12 4 1 7 4 9 9 1-9-2-14-5-17z"/></svg>';
 
   function renderValuesHome(current) {
     if (!valuesHome) return;
-    // Chaque valeur porte son pictogramme ; à défaut, la petite feuille.
-    valuesHome.innerHTML = I18N.values[current]
-      .map((v, i) => {
-        const ico = glyphOf(i);
-        const bullet = ico ? `<span class="vitem__ico" aria-hidden="true">${ico}</span>` : LEAF_BULLET;
-        return `<span class="vitem" data-i="${i}">${bullet}<span>${v}</span></span>`;
-      })
-      .join("");
+    if (valuesHome.dataset.lang === current && valuesHome.firstElementChild) return;
+    valuesHome.innerHTML = Layout.valuesHome(current);
+    valuesHome.dataset.lang = current;
   }
 
   /* ---------- Compteur de signatures (générique : .js-counter) ---------- */
@@ -251,6 +250,7 @@
       try {
         const res = await Signatures.sign(email);
         if (res === "ok") {
+          I18nEngine.remember(I18nEngine.current);   // la langue dans laquelle on signe est la sienne
           signMsg.textContent = I18nEngine.get("sign.success");
           signMsg.classList.add("ok");
           emailInput.value = "";
@@ -359,7 +359,7 @@
   const downloadBtn = document.getElementById("downloadCharter");
   function refreshDownload(code) {
     if (!downloadBtn) return;
-    downloadBtn.setAttribute("href", `assets/charte/charte-${code}.pdf`);
+    downloadBtn.setAttribute("href", `${I18nEngine.root}assets/charte/charte-${code}.pdf`);
     downloadBtn.setAttribute("download", `charte-chemin-vert-${code}.pdf`);
   }
 

@@ -14,3 +14,6 @@ firebase-debug.log
 # Dépendances / build
 node_modules/
 .netlify/
+
+# Compte rendu de la préparation des pages, écrit à chaque mise en ligne
+assets/pages-etat.txt

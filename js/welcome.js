@@ -19,7 +19,8 @@
   const flagOf = (code, meta) => (typeof Art !== "undefined" ? Art.flag(code, meta) : meta.flag);
 
   function detect() {
-    const saved = localStorage.getItem(KEY);
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) { /* stockage indisponible */ }
     if (saved && I18N.languages[saved]) return saved;
     const nav = (navigator.language || "fr").slice(0, 2).toLowerCase();
     return I18N.languages[nav] ? nav : "fr";
@@ -73,7 +74,7 @@
     document.body.classList.toggle("rtl", meta.dir === "rtl");
     if (chooseEl) chooseEl.textContent = t["welcome.choose"];
     if (bloomEnter) bloomEnter.textContent = t["welcome.enter"];
-    if (skipEl) skipEl.textContent = t["welcome.skip"];
+    if (skipEl) { skipEl.textContent = t["welcome.skip"]; skipEl.setAttribute("href", homeOf(code)); }
     bloomFlag.textContent = flagOf(code, meta);
     bloomLang.textContent = petalLabel(code, meta);
   }
@@ -90,7 +91,12 @@
   /* ---------- Entrée ----------
      Les pétales s'effacent et le cœur de la fleur envahit l'écran, puis on
      passe à l'accueil. La langue est enregistrée AVANT l'animation : même si
-     le visiteur ferme l'onglet à cet instant, son choix est gardé. */
+     le visiteur ferme l'onglet à cet instant, son choix est gardé.
+
+     Chaque langue a sa propre adresse : accueil.html en français,
+     en/accueil.html en anglais, ar/accueil.html en arabe… */
+  const homeOf = code => (code === "fr" ? "" : code + "/") + "accueil.html";
+
   const veil = document.createElement("div");
   veil.className = "welcome__veil";
   veil.setAttribute("aria-hidden", "true");
@@ -100,7 +106,7 @@
   function enter() {
     if (leaving) return;
     try { localStorage.setItem(KEY, current); } catch (e) { /* stockage indisponible : on entre quand même */ }
-    const go = () => { location.href = "accueil.html"; };
+    const go = () => { location.href = homeOf(current); };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { go(); return; }
 
     leaving = true;
@@ -120,7 +126,14 @@
   });
 
   bloom.addEventListener("click", enter);
-  if (skipEl) skipEl.addEventListener("click", enter);
+  // « Passer » est un vrai lien vers l'accueil (il fonctionne sans JavaScript
+  // et les moteurs de recherche le suivent) ; ici, il joue la même entrée
+  // que le cœur de la fleur, dans la langue sélectionnée.
+  if (skipEl) skipEl.addEventListener("click", e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // ouverture dans un autre onglet : le lien suffit
+    e.preventDefault();
+    enter();
+  });
 
   select(current);
 })();
