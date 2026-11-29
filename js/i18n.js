@@ -1590,13 +1590,71 @@ const I18N_EXT = {
 };
 Object.keys(I18N_EXT).forEach(l => Object.assign(I18N.t[l], I18N_EXT[l]));
 
-/* -------------------- Moteur i18n -------------------- */
+/* -------------------- Moteur i18n --------------------
+   UNE ADRESSE PAR LANGUE. Chaque page existe dans les sept langues, à une
+   adresse qui lui est propre : accueil.html en français, en/accueil.html en
+   anglais, ar/accueil.html en arabe… Ces fichiers sont écrits par
+   scripts/pages.mjs à partir des textes ci-dessus. La langue d'une page est
+   donc celle de son adresse : elle ne dépend plus du navigateur qui la lit,
+   et un moteur de recherche trouve chaque langue à sa place, texte compris.
+
+   Le moteur garde son ancien fonctionnement (traduction sur place, selon la
+   langue mémorisée ou celle du navigateur) pour une page qui n'aurait pas été
+   préparée : elle reste ainsi utilisable dans les sept langues. */
 const I18nEngine = {
   current: "fr",
   KEY: "cv_lang",
 
+  pageLang: "fr",   // langue de la page, lue dans <html lang>
+  root: "",         // chemin vers la racine du site : "" ou "../"
+  fixed: false,     // vrai si la page existe à une adresse par langue
+  alternates: {},   // adresse de cette page dans chaque langue
+
+  /* Lit, dans l'en-tête de la page, les adresses de ses traductions
+     (<link rel="alternate" hreflang="…">, les mêmes que lit Google). */
+  init() {
+    const html = document.documentElement;
+    this.root = html.getAttribute("data-root") || "";
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(l => {
+      this.alternates[l.getAttribute("hreflang")] = l.href;
+    });
+    const lang = (html.getAttribute("lang") || "").toLowerCase();
+    this.fixed = !!(I18N.languages[lang] && this.alternates[lang]);
+    if (this.fixed) this.pageLang = this.current = lang;
+  },
+
+  /* Chemin relatif vers cette même page dans une autre langue, ou null si
+     elle n'existe pas. Relatif, pour fonctionner quel que soit le domaine
+     (site en ligne, aperçu de déploiement, essai en local). */
+  urlFor(lang) {
+    const ici = this.alternates[this.pageLang], la = this.alternates[lang];
+    if (!this.fixed || !ici || !la) return null;
+    const a = new URL(ici).pathname.split("/"), b = new URL(la).pathname.split("/");
+    a.pop();
+    const fichier = b.pop();
+    let i = 0;
+    while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    return "../".repeat(a.length - i) + b.slice(i).concat(fichier).join("/");
+  },
+
+  links() {
+    const out = {};
+    Object.keys(I18N.languages).forEach(l => { const u = this.urlFor(l); if (u) out[l] = u; });
+    return out;
+  },
+
+  /* Choix explicite du visiteur (fleur, sélecteur de langue, signature,
+     commande) : c'est le seul moment où la langue est mémorisée. Une simple
+     visite ne l'est plus. js/lang.js s'en sert ensuite pour le ramener à sa
+     langue quand il arrive par un lien en français. */
+  remember(lang) {
+    try { localStorage.setItem(this.KEY, lang); } catch (e) { /* stockage indisponible */ }
+  },
+
   detect() {
-    const saved = localStorage.getItem(this.KEY);
+    if (this.fixed) return this.pageLang;
+    let saved = null;
+    try { saved = localStorage.getItem(this.KEY); } catch (e) { /* stockage indisponible */ }
     if (saved && I18N.languages[saved]) return saved;
     const nav = (navigator.language || "fr").slice(0, 2).toLowerCase();
     return I18N.languages[nav] ? nav : "fr";
@@ -1605,7 +1663,6 @@ const I18nEngine = {
   apply(lang) {
     if (!I18N.languages[lang]) lang = "fr";
     this.current = lang;
-    localStorage.setItem(this.KEY, lang);
 
     const meta = I18N.languages[lang];
     const html = document.documentElement;
@@ -1618,7 +1675,7 @@ const I18nEngine = {
     // Texte des éléments [data-i18n]
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const key = el.getAttribute("data-i18n");
-      if (dict[key] !== undefined) el.textContent = dict[key];
+      if (dict[key] !== undefined && el.textContent !== dict[key]) el.textContent = dict[key];
     });
     // Attributs [data-i18n-attr="attr:key,attr2:key2"]
     document.querySelectorAll("[data-i18n-attr]").forEach(el => {
@@ -1627,25 +1684,23 @@ const I18nEngine = {
         if (dict[key] !== undefined) el.setAttribute(attr, dict[key]);
       });
     });
-    /* <title> : composé par page.
-       "meta.title" est une valeur unique pour tout le site. L'appliquer
-       partout donnait le même titre à toutes les pages — mauvais pour le
-       référencement, puisque Google exécute le JavaScript, et déroutant dans
-       les onglets du navigateur. Une page peut donc déclarer
+    /* <title> : sur une page préparée, il est déjà écrit dans le HTML, dans
+       la bonne langue (voir la table des titres de scripts/pages.mjs) : on
+       n'y touche pas. Sinon il est composé ici. Une page peut déclarer
        <body data-title-key="nav.charter"> : le libellé traduit est alors
        composé avec le nom du mouvement. Sans cet attribut, on retombe sur
-       le titre générique, qui reste juste pour l'accueil. */
-    const cleTitre = document.body && document.body.dataset.titleKey;
-    if (cleTitre && dict[cleTitre]) {
-      document.title = `${dict[cleTitre]} — Chemin Vert`;
-    } else if (dict["meta.title"]) {
-      document.title = dict["meta.title"];
+       le titre générique. */
+    if (!this.fixed) {
+      const cleTitre = document.body && document.body.dataset.titleKey;
+      if (cleTitre && dict[cleTitre]) {
+        document.title = `${dict[cleTitre]} — Chemin Vert`;
+      } else if (dict["meta.title"]) {
+        document.title = dict["meta.title"];
+      }
     }
 
     /* La description n'est jamais réécrite : celle servie dans le HTML est
-       propre à chaque page, alors que "meta.desc" est générique. Un visiteur
-       ne la voit pas ; seuls les moteurs la lisent, et une description
-       précise vaut mieux qu'une description traduite mais vague. */
+       propre à chaque page et à chaque langue. */
 
     // Notifie les autres modules (valeurs de la charte, sélecteur…)
     document.dispatchEvent(new CustomEvent("langchange", { detail: { lang } }));
@@ -1655,3 +1710,7 @@ const I18nEngine = {
     return (I18N.t[this.current] && I18N.t[this.current][key]) || key;
   }
 };
+
+// Hors navigateur (scripts/pages.mjs lit ce fichier pour ses textes), il n'y
+// a pas de document à interroger.
+if (typeof document !== "undefined") I18nEngine.init();

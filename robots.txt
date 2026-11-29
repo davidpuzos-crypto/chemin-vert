@@ -1,6 +1,7 @@
 # Chemin Vert — https://cheminvert.org
-# Tout est public et indexable, sauf les pages de service qui portent déjà
-# leur propre balise noindex (merci.html, charte-print.html).
+# Tout est public et indexable, dans les sept langues, sauf les pages de
+# service qui portent déjà leur propre balise noindex (merci.html,
+# charte-print.html). Le plan du site liste chaque page et ses traductions.
 
 User-agent: *
 Allow: /
