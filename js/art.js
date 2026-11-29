@@ -112,7 +112,9 @@ const Art = (() => {
 
   /* ---------- Éventail : quinze pétales en demi-cercle ----------
      L'origine du repère est au pied de l'éventail : chaque pétale est tracé
-     vers le haut, puis tourné par CSS (variable --a). */
+     vers le haut, puis tourné par l'attribut SVG `transform` de son groupe
+     (identique dans tous les navigateurs, contrairement à une rotation CSS
+     autour de l'origine du repère). */
   const FAN_PETAL =
     "M0-34C-15-70-27-128-24-176-22-214-8-240 0-252 8-240 22-214 24-176 27-128 15-70 0-34Z";
 
@@ -122,7 +124,7 @@ const Art = (() => {
     let petals = "";
     for (let i = 0; i < n; i++) {
       const a = -span / 2 + step * i;
-      petals += `<path class="fan__petal" data-i="${i}" style="--a:${a.toFixed(2)}deg;--i:${i}" d="${FAN_PETAL}"/>`;
+      petals += `<g transform="rotate(${a.toFixed(2)})"><path class="fan__petal" data-i="${i}" style="--i:${i}" d="${FAN_PETAL}"/></g>`;
     }
     return (
       '<svg viewBox="-260 -262 520 265" aria-hidden="true" focusable="false">' +

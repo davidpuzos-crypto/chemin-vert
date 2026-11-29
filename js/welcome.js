@@ -43,7 +43,12 @@
 
   /* ---------- Le dessin ----------
      Repère centré sur le cœur de la fleur (viewBox de -250 à 250) : chaque
-     forme est tracée vers le haut, puis tournée par CSS (variable --a). */
+     forme est tracée vers le haut, puis tournée autour du cœur.
+     La rotation est écrite dans l'attribut SVG `transform` d'un groupe, et non
+     en CSS : c'est le seul moyen d'obtenir le même résultat dans tous les
+     navigateurs. Les animations CSS, elles, ne font que grandir ou incliner
+     chaque forme autour de sa propre base (transform-box: fill-box). */
+  const turn = deg => `rotate(${deg.toFixed(3)})`;
   const PETAL = "M0-6C-28-40-72-90-72-142-72-196-24-224 0-240 24-224 72-196 72-142 72-90 28-40 0-6Z";
   const GLOSS = "M0-230C-22-217-60-192-60-146-60-114-44-86-26-62-38-100-40-150-27-188-20-207-9-221 0-230Z";
   const VEIN  = "M0-24V-118";
@@ -77,14 +82,20 @@
     '<stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
     '<linearGradient id="flSepal" gradientUnits="userSpaceOnUse" x1="0" y1="-218" x2="0" y2="-40">' +
     '<stop offset="0" stop-color="#00a05c"/><stop offset="1" stop-color="#00482f"/></linearGradient>' +
+    // Ombres portées : des filtres SVG natifs, compris partout (un
+    // `filter` CSS posé sur un élément interne d'un SVG ne l'est pas).
+    '<filter id="flShadow" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB">' +
+    '<feDropShadow dx="0" dy="14" stdDeviation="9" flood-color="#006841" flood-opacity=".22"/></filter>' +
+    '<filter id="flShadowOn" x="-40%" y="-40%" width="180%" height="190%" color-interpolation-filters="sRGB">' +
+    '<feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#00482f" flood-opacity=".38"/></filter>' +
     "</defs>" +
     '<g class="flower__sepals">' +
-    langs.map((_, i) => `<path class="sepal" style="--a:${(STEP * i + STEP / 2).toFixed(3)}deg;--i:${i}" d="${SEPAL}"/>`).join("") +
+    langs.map((_, i) => `<g transform="${turn(STEP * i + STEP / 2)}"><path class="sepal" style="--i:${i}" d="${SEPAL}"/></g>`).join("") +
     "</g>" +
-    '<g class="flower__petals">' +
-    langs.map((code, i) => `<g class="petal" data-lang="${code}" style="--a:${angle(i)};--i:${i}">${petalInner}</g>`).join("") +
+    '<g class="flower__petals" filter="url(#flShadow)">' +
+    langs.map((code, i) => `<g transform="${turn(STEP * i)}"><g class="petal" data-lang="${code}" style="--i:${i}">${petalInner}</g></g>`).join("") +
     "</g>" +
-    `<g class="petal-on" id="petalOn">${petalInner}</g>` +
+    `<g filter="url(#flShadowOn)"><g id="petalOnTurn"><g class="petal-on" id="petalOn">${petalInner}</g></g></g>` +
     `<g class="flower__stamens">${stamens}</g>`;
 
   flower.insertAdjacentHTML(
@@ -95,6 +106,7 @@
     '<svg class="flower__art" viewBox="-250 -250 500 500" aria-hidden="true" focusable="false">' + art + "</svg>"
   );
   const petalOn = document.getElementById("petalOn");
+  const petalOnTurn = document.getElementById("petalOnTurn");
   const petalOf = code => flower.querySelector('.petal[data-lang="' + code + '"]');
 
   /* ---------- Les boutons, un par pétale ---------- */
@@ -154,7 +166,7 @@
     flower.querySelectorAll(".petal").forEach(p => p.classList.toggle("is-active", p.dataset.lang === code));
 
     // Le pétale rehaussé vient se poser sur la langue choisie
-    petalOn.style.setProperty("--a", angle(langs.indexOf(code)));
+    petalOnTurn.setAttribute("transform", turn(STEP * langs.indexOf(code)));
     petalOn.classList.remove("pop");
     bloom.classList.remove("pulse");
     void bloom.offsetWidth;
