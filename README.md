@@ -36,7 +36,7 @@ animations soignées (fonds animés, transparences, révélations au scroll).
 ├── css/style.css         Styles, animations, RTL, responsive
 ├── js/
 │   ├── i18n.js           Traductions des 7 langues + moteur i18n
-│   ├── welcome.js        Pré-page : dessine la « fleur » et gère le choix de langue
+│   ├── welcome.js        Logique de la pré-page « fleur » (choix de langue)
 │   ├── layout.js         En-tête + pied de page partagés (injectés), paysage du pied
 │   ├── signatures.js     Lit le compteur ; signature/désinscription via /api
 │   ├── shop.js           Boutique : catalogue, panier, adresse, paiement SumUp
@@ -147,7 +147,8 @@ Textes et traductions centralisés dans [`js/i18n.js`](js/i18n.js)
 Tout est dessiné en SVG, directement dans le code : aucune image à héberger,
 rien qui pèse au chargement, et tout suit les couleurs du site.
 
-- **La fleur des langues** (pré-page) est tracée par [`js/welcome.js`](js/welcome.js).
+- **La fleur des langues** (pré-page) est dessinée en CSS, dans [`css/style.css`](css/style.css) ;
+  [`js/welcome.js`](js/welcome.js) en construit les pétales et gère le choix de la langue.
 - **Les pictogrammes des quinze valeurs**, l'éventail et la rosace sont dans
   [`js/art.js`](js/art.js) : un tracé par valeur, dans le même ordre que la
   charte. Pour en changer un, il suffit de remplacer son tracé.
