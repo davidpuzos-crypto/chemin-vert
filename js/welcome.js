@@ -2,11 +2,12 @@
    Chemin Vert — Pré-page : sélection de la langue (la fleur)
    7 pétales (une langue chacun) autour d'un cœur = la langue choisie.
 
-   Le dessin de la fleur est un SVG tracé ici : une couronne de sépales, les
-   sept pétales translucides, le pétale choisi rehaussé par-dessus, et un
-   collier d'étamines autour du cœur. Les boutons, eux, restent de vrais
-   <button> posés exactement sur les pétales : clavier et lecteurs d'écran
-   s'y retrouvent, le dessin n'est que décor (aria-hidden).
+   Le dessin de la fleur est un SVG tracé ici : sept pétales translucides,
+   qui foncent là où ils se recouvrent, et le pétale choisi rehaussé
+   par-dessus. Volontairement sobre : ni nervures, ni étamines, ni ornements.
+   Les boutons, eux, restent de vrais <button> posés exactement sur les
+   pétales : clavier et lecteurs d'écran s'y retrouvent, le dessin n'est que
+   décor (aria-hidden).
    ========================================================================== */
 
 (function () {
@@ -51,20 +52,12 @@
   const turn = deg => `rotate(${deg.toFixed(3)})`;
   const PETAL = "M0-6C-28-40-72-90-72-142-72-196-24-224 0-240 24-224 72-196 72-142 72-90 28-40 0-6Z";
   const GLOSS = "M0-230C-22-217-60-192-60-146-60-114-44-86-26-62-38-100-40-150-27-188-20-207-9-221 0-230Z";
-  const VEIN  = "M0-24V-118";
-  const SEPAL = "M0-40C-16-78-30-124-27-160-24-188-9-208 0-218 9-208 24-188 27-160 30-124 16-78 0-40Z";
 
+  // Un pétale : sa forme, et un reflet discret sur le flanc. Rien de plus —
+  // la fleur doit rester simple à lire.
   const petalInner =
     `<path class="petal__shape" d="${PETAL}"/>` +
-    `<path class="petal__gloss" d="${GLOSS}"/>` +
-    `<path class="petal__vein" d="${VEIN}"/>`;
-
-  const STAMENS = 26;
-  let stamens = "";
-  for (let i = 0; i < STAMENS; i++) {
-    const t = (i / STAMENS) * Math.PI * 2;
-    stamens += `<circle class="stamen" style="--i:${i}" cx="${(Math.cos(t) * 109).toFixed(2)}" cy="${(Math.sin(t) * 109).toFixed(2)}" r="${i % 2 ? 2.6 : 3.6}"/>`;
-  }
+    `<path class="petal__gloss" d="${GLOSS}"/>`;
 
   const art =
     "<defs>" +
@@ -80,8 +73,6 @@
     '<stop offset="1" stop-color="#006841"/></linearGradient>' +
     '<linearGradient id="flGloss" gradientUnits="userSpaceOnUse" x1="-66" y1="0" x2="-16" y2="0">' +
     '<stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-    '<linearGradient id="flSepal" gradientUnits="userSpaceOnUse" x1="0" y1="-218" x2="0" y2="-40">' +
-    '<stop offset="0" stop-color="#00a05c"/><stop offset="1" stop-color="#00482f"/></linearGradient>' +
     // Ombres portées : des filtres SVG natifs, compris partout (un
     // `filter` CSS posé sur un élément interne d'un SVG ne l'est pas).
     '<filter id="flShadow" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB">' +
@@ -89,20 +80,14 @@
     '<filter id="flShadowOn" x="-40%" y="-40%" width="180%" height="190%" color-interpolation-filters="sRGB">' +
     '<feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#00482f" flood-opacity=".38"/></filter>' +
     "</defs>" +
-    '<g class="flower__sepals">' +
-    langs.map((_, i) => `<g transform="${turn(STEP * i + STEP / 2)}"><path class="sepal" style="--i:${i}" d="${SEPAL}"/></g>`).join("") +
-    "</g>" +
     '<g class="flower__petals" filter="url(#flShadow)">' +
     langs.map((code, i) => `<g transform="${turn(STEP * i)}"><g class="petal" data-lang="${code}" style="--i:${i}">${petalInner}</g></g>`).join("") +
     "</g>" +
-    `<g filter="url(#flShadowOn)"><g id="petalOnTurn"><g class="petal-on" id="petalOn">${petalInner}</g></g></g>` +
-    `<g class="flower__stamens">${stamens}</g>`;
+    `<g filter="url(#flShadowOn)"><g id="petalOnTurn"><g class="petal-on" id="petalOn">${petalInner}</g></g></g>`;
 
   flower.insertAdjacentHTML(
     "afterbegin",
     '<span class="flower__halo" aria-hidden="true"></span>' +
-    '<span class="flower__ripple" aria-hidden="true"></span>' +
-    '<span class="flower__ripple" aria-hidden="true"></span>' +
     '<svg class="flower__art" viewBox="-250 -250 500 500" aria-hidden="true" focusable="false">' + art + "</svg>"
   );
   const petalOn = document.getElementById("petalOn");
@@ -208,22 +193,6 @@
 
   bloom.addEventListener("click", enter);
   if (skipEl) skipEl.addEventListener("click", enter);
-
-  /* ---------- Pollen : quelques grains de lumière qui montent ---------- */
-  const stage = flower.parentElement;
-  if (stage && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const grains = window.innerWidth < 700 ? 9 : 16;
-    let html = "";
-    for (let i = 0; i < grains; i++) {
-      const size = 4 + Math.random() * 7;
-      html +=
-        '<span class="pollen" aria-hidden="true" style="' +
-        `--x:${(6 + Math.random() * 88).toFixed(1)}%;--s:${size.toFixed(1)}px;` +
-        `--d:${(13 + Math.random() * 14).toFixed(1)}s;--delay:${(-Math.random() * 26).toFixed(1)}s;` +
-        `--dx:${(Math.random() * 12 - 6).toFixed(1)}vw;--o:${(0.25 + Math.random() * 0.4).toFixed(2)}"></span>`;
-    }
-    stage.insertAdjacentHTML("afterbegin", html);
-  }
 
   select(current);
   // Le rehaut n'apparaît qu'une fois la fleur éclose
