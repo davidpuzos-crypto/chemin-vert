@@ -36,11 +36,13 @@ animations soignées (fonds animés, transparences, révélations au scroll).
 ├── css/style.css         Styles, animations, RTL, responsive
 ├── js/
 │   ├── i18n.js           Traductions des 7 langues + moteur i18n
-│   ├── welcome.js        Logique de la pré-page « fleur » (choix de langue)
-│   ├── layout.js         En-tête + pied de page partagés (injectés)
+│   ├── welcome.js        Pré-page : dessine la « fleur » et gère le choix de langue
+│   ├── layout.js         En-tête + pied de page partagés (injectés), paysage du pied
 │   ├── signatures.js     Lit le compteur ; signature/désinscription via /api
 │   ├── shop.js           Boutique : catalogue, panier, adresse, paiement SumUp
-│   └── app.js            Interactions communes à toutes les pages
+│   ├── art.js            🎨 Dessins : pictogrammes des 15 valeurs, éventail, rosace
+│   ├── app.js            Interactions communes à toutes les pages
+│   └── fx.js             Effets décoratifs : éventail, couronne de feuilles, chemin
 ├── netlify/
 │   ├── lib/                    🔒 Code serveur : Printful, SumUp, e-mails, commandes
 │   └── functions/
@@ -137,6 +139,29 @@ Français · English · Español · Italiano · Deutsch · Türkçe · العر�
 
 Textes et traductions centralisés dans [`js/i18n.js`](js/i18n.js)
 (objet `I18N`). Pour ajuster un texte, modifiez la valeur correspondante.
+
+---
+
+## 🎨 Illustrations
+
+Tout est dessiné en SVG, directement dans le code : aucune image à héberger,
+rien qui pèse au chargement, et tout suit les couleurs du site.
+
+- **La fleur des langues** (pré-page) est tracée par [`js/welcome.js`](js/welcome.js).
+- **Les pictogrammes des quinze valeurs**, l'éventail et la rosace sont dans
+  [`js/art.js`](js/art.js) : un tracé par valeur, dans le même ordre que la
+  charte. Pour en changer un, il suffit de remplacer son tracé.
+- **Les scènes des cartes** de l'accueil sont dans [`accueil.html`](accueil.html),
+  **le paysage** du pied de page dans [`js/layout.js`](js/layout.js).
+- **Les effets** (éventail relié à la liste, couronne de feuilles de la page
+  Adhérer, chemin qui se dessine au défilement) sont dans [`js/fx.js`](js/fx.js).
+
+`art.js` et `fx.js` ne portent aucun texte et rien d'essentiel : sans eux, le
+site reste lisible et fonctionne. Les animations s'effacent d'elles-mêmes pour
+les visiteurs qui ont demandé à leur appareil de réduire les mouvements.
+
+Sous Windows, les emoji-drapeaux n'existent pas : le site le détecte et affiche
+à la place le code de la langue (FR, EN…) dans une petite pastille.
 
 ---
 

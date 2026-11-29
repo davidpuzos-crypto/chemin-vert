@@ -6,7 +6,7 @@
   <title>Signer la charte — Chemin Vert</title>
   <meta name="description" content="Affichez votre adhésion aux valeurs du Chemin Vert. Une adresse e-mail suffit, rien d'autre n'est demandé, et vous pouvez vous retirer à tout moment." />
   <meta name="theme-color" content="#14713c" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2314713c'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='38%25' cy='30%25' r='78%25'%3E%3Cstop offset='0' stop-color='%23c9ffd6'/%3E%3Cstop offset='.34' stop-color='%2317d978'/%3E%3Cstop offset='.78' stop-color='%23008651'/%3E%3Cstop offset='1' stop-color='%2300382a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15.5' fill='url(%23g)'/%3E%3Cellipse cx='11.5' cy='9.5' rx='4.4' ry='2.8' fill='%23fff' fill-opacity='.75' transform='rotate(-24 11.5 9.5)'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&family=Jost:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -43,6 +43,8 @@
   <main>
     <!-- Compteur géant -->
     <section class="join-hero">
+      <!-- La fleur de graines : une graine par signataire (js/fx.js) -->
+      <div class="seeds" aria-hidden="true"></div>
       <div class="container reveal">
         <p class="join-hero__pre" data-i18n="join.hero_pre">Nous sommes déjà</p>
         <div class="join-hero__num"><span class="js-counter">—</span></div>
@@ -108,16 +110,37 @@
         <h2 class="section__title section__title--center reveal" data-i18n="join.why_t">Pourquoi adhérer ?</h2>
         <div class="why">
           <article class="why__item reveal">
+            <span class="why__ico" aria-hidden="true">
+              <!-- Une enveloppe : une adresse suffit -->
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="8" width="24" height="17" rx="4" fill="currentColor" fill-opacity=".28"/>
+                <path d="m5.5 11 10.5 7.2L26.5 11"/>
+              </svg>
+            </span>
             <span class="why__num">01</span>
             <h3 data-i18n="join.why1_t">Gratuit et simple</h3>
             <p data-i18n="join.why1_d"></p>
           </article>
           <article class="why__item reveal">
+            <span class="why__ico" aria-hidden="true">
+              <!-- Un porte-voix : chaque signataire renforce la voix du mouvement -->
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path fill="currentColor" fill-opacity=".28" d="M5 13.5h5.5L21 7.5v17L10.5 18.5H5z"/>
+                <path d="M9.5 18.5l1.7 6.5h3.3l-1.8-6.5M24.5 12.5a5 5 0 0 1 0 7M27 9.5a9.3 9.3 0 0 1 0 13"/>
+              </svg>
+            </span>
             <span class="why__num">02</span>
             <h3 data-i18n="join.why2_t">Vous comptez</h3>
             <p data-i18n="join.why2_d"></p>
           </article>
           <article class="why__item reveal">
+            <span class="why__ico" aria-hidden="true">
+              <!-- Une cloche : être tenu au courant -->
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path fill="currentColor" fill-opacity=".28" d="M16 5.5a7 7 0 0 0-7 7v4.2L6.5 21.5h19L23 16.7V12.5a7 7 0 0 0-7-7z"/>
+                <path d="M13 25a3 3 0 0 0 6 0M16 3v2.5"/>
+              </svg>
+            </span>
             <span class="why__num">03</span>
             <h3 data-i18n="join.why3_t">Vous restez informé</h3>
             <p data-i18n="join.why3_d"></p>
@@ -135,6 +158,8 @@
   <script src="js/i18n.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/signatures.js"></script>
+  <script src="js/art.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/fx.js"></script>
 </body>
 </html>

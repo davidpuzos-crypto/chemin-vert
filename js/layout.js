@@ -13,6 +13,46 @@
 const shopEnabled = () =>
   !(window.CHEMIN_VERT_CONFIG && window.CHEMIN_VERT_CONFIG.SHOP_ENABLED === false);
 
+/* Paysage du pied de page : trois plans de collines, le chemin qui les
+   traverse, et la sphère du mouvement qui se lève à l'horizon. Décor pur
+   (aria-hidden). Le chemin est tracé en trois tronçons, un par colline, pour
+   passer derrière chaque crête comme un vrai sentier. */
+const LANDSCAPE = `
+        <svg viewBox="0 0 1440 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="ldSun" cx="38%" cy="30%" r="78%">
+              <stop offset="0" stop-color="#f1fff4"/><stop offset=".28" stop-color="#8dffb3"/>
+              <stop offset=".66" stop-color="#17d978"/><stop offset="1" stop-color="#00a05c"/>
+            </radialGradient>
+            <radialGradient id="ldGlow">
+              <stop offset="0" stop-color="#00f671" stop-opacity=".42"/><stop offset="1" stop-color="#00f671" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="ldFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6fbd1"/><stop offset="1" stop-color="#93f0ae"/></linearGradient>
+            <linearGradient id="ldMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#52e392"/><stop offset="1" stop-color="#12b866"/></linearGradient>
+            <linearGradient id="ldNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00a05c"/><stop offset="1" stop-color="#006841"/></linearGradient>
+          </defs>
+          <circle class="ld-glow" cx="930" cy="112" r="210" fill="url(#ldGlow)"/>
+          <circle class="ld-sun" cx="930" cy="112" r="60" fill="url(#ldSun)"/>
+
+          <path fill="url(#ldFar)" d="M0 152C150 112 320 104 480 134S800 176 1000 142s300-42 440-14v122H0z"/>
+          <g fill="#5fdc97">
+            <ellipse cx="1236" cy="96" rx="6" ry="19"/><ellipse cx="1254" cy="100" rx="5" ry="15"/>
+            <ellipse cx="402" cy="100" rx="6" ry="18"/>
+          </g>
+          <path fill="#eafff0" fill-opacity=".9" d="M852 204c10-16 30-32 44-48l5 1c-10 18-30 34-36 50z"/>
+
+          <path fill="url(#ldMid)" d="M0 196C190 152 380 152 560 180s340 26 530-8 250-20 350 2v76H0z"/>
+          <g>
+            <rect x="282.5" y="146" width="3" height="16" rx="1.5" fill="#006841"/><circle cx="284" cy="140" r="13" fill="#00a05c"/>
+            <rect x="312.5" y="150" width="3" height="14" rx="1.5" fill="#006841"/><circle cx="314" cy="146" r="10" fill="#008651"/>
+            <rect x="1180.5" y="148" width="3" height="16" rx="1.5" fill="#006841"/><circle cx="1182" cy="142" r="12" fill="#00a05c"/>
+          </g>
+          <path fill="#eafff0" fill-opacity=".92" d="M770 232c22-12 58-18 76-33l12 1c-14 17-46 24-62 34z"/>
+
+          <path fill="url(#ldNear)" d="M0 232c220-34 480-24 700-8s420-8 740-22v48H0z"/>
+          <path fill="#eafff0" d="M548 250c50-12 150-12 196-24l22 2c-30 16-90 18-116 22z"/>
+        </svg>`;
+
 const Layout = {
   header() {
     return `
@@ -54,6 +94,8 @@ const Layout = {
   footer() {
     return `
     <footer class="footer">
+      <div class="footer__land" aria-hidden="true">${LANDSCAPE}
+      </div>
       <div class="container footer__inner">
         <div class="footer__brand">
           <img class="footer__logo" id="footerLogo" src="assets/logo.png" alt="" />
@@ -101,8 +143,13 @@ const Layout = {
 
     // Logo absent : on masque l'image sans gestionnaire `onerror` en ligne,
     // que la politique de sécurité du contenu (CSP) interdit à juste titre.
+    // La classe « no-logo » permet au pied de page de montrer la sphère à la
+    // place du logo tant que assets/logo.png n'est pas déposé.
     document.querySelectorAll(".nav__logo, .footer__logo").forEach(img => {
-      const hide = () => { img.style.display = "none"; };
+      const hide = () => {
+        img.style.display = "none";
+        if (img.parentElement) img.parentElement.classList.add("no-logo");
+      };
       if (img.complete && img.naturalWidth === 0) hide();   // échec déjà survenu
       else img.addEventListener("error", hide, { once: true });
     });
