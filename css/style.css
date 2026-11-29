@@ -320,6 +320,8 @@ body.rtl .charte-hero__title { letter-spacing: 0; line-height: 1.3; }
 /* Rythme du site : les sections alternent fond de page et bandes teintées,
    pour éviter la grande étendue uniforme qui rendait les pages ternes. */
 .section--charter { background: linear-gradient(180deg, transparent, var(--tint) 30%, transparent); }
+/* Accueil : l'éventail des valeurs suit les piliers de plus près */
+.pillars + .section--charter { padding-top: clamp(2rem, 5vw, 4rem); }
 .section--explore { background: linear-gradient(180deg, transparent, var(--tint) 45%, transparent); }
 .section--about   { background: linear-gradient(180deg, transparent, var(--tint) 55%, transparent); }
 
@@ -387,7 +389,8 @@ body.rtl .scroll-progress { transform-origin: right; }
 .milestone--light .milestone__head { color: var(--on-dark); }
 .milestone--light .milestone__bar { background: rgba(255, 255, 255, .18); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .25); }
 .milestone--light .milestone__fill { background: linear-gradient(90deg, var(--green-300), #fff); }
-.milestone--wide .milestone__head { color: var(--green-700); }
+/* Posé sur le fond animé, légèrement teinté : palier 800 pour tenir le contraste. */
+.milestone--wide .milestone__head { color: var(--green-800); }
 @keyframes dotpulse {
   0%, 100% { box-shadow: 0 0 0 4px rgba(0, 246, 113, .22), 0 0 16px rgba(0, 246, 113, .8); }
   50%      { box-shadow: 0 0 0 8px rgba(0, 246, 113, .08), 0 0 22px rgba(0, 246, 113, .95); }
@@ -399,8 +402,18 @@ body.rtl .scroll-progress { transform-origin: right; }
 .prose--center { max-width: 60ch; margin-inline: auto; text-align: center; }
 .prose--center p { color: var(--ink-soft); }
 
-/* En-tête de page (boutique, pages légales) */
-.page-head { padding: clamp(7rem, 12vw, 10rem) 0 clamp(1.5rem, 4vw, 3rem); text-align: center; }
+/* En-tête de page (boutique, pages légales) : la rosace de la charte, en
+   filigrane derrière le titre. */
+/* Rognée sur les côtés seulement : vers le bas, la rosace s'estompe d'elle-même
+   derrière la section suivante (un rognage vertical la couperait net). */
+.page-head { position: relative; isolation: isolate; overflow-x: clip; padding: clamp(7rem, 12vw, 10rem) 0 clamp(1.5rem, 4vw, 3rem); text-align: center; }
+.page-head::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: clamp(10.5rem, 19vw, 14.5rem);
+  width: min(820px, 165vw); aspect-ratio: 1; transform: translate(-50%, -50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-110 -110 220 220'%3E%3Cg fill='%2317d978' fill-opacity='.2'%3E%3Cpath id='p' d='M0-10C-8-28-14-52-12-72-11-87-5-97 0-103 5-97 11-87 12-72 14-52 8-28 0-10z'/%3E%3Cuse href='%23p' transform='rotate%2824%29'/%3E%3Cuse href='%23p' transform='rotate%2848%29'/%3E%3Cuse href='%23p' transform='rotate%2872%29'/%3E%3Cuse href='%23p' transform='rotate%2896%29'/%3E%3Cuse href='%23p' transform='rotate%28120%29'/%3E%3Cuse href='%23p' transform='rotate%28144%29'/%3E%3Cuse href='%23p' transform='rotate%28168%29'/%3E%3Cuse href='%23p' transform='rotate%28192%29'/%3E%3Cuse href='%23p' transform='rotate%28216%29'/%3E%3Cuse href='%23p' transform='rotate%28240%29'/%3E%3Cuse href='%23p' transform='rotate%28264%29'/%3E%3Cuse href='%23p' transform='rotate%28288%29'/%3E%3Cuse href='%23p' transform='rotate%28312%29'/%3E%3Cuse href='%23p' transform='rotate%28336%29'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: radial-gradient(circle, #000 34%, transparent 68%);
+          mask: radial-gradient(circle, #000 34%, transparent 68%);
+}
 .page-head__title {
   font-family: var(--font-display); font-weight: 500;
   font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.06; letter-spacing: -.02em;
@@ -724,7 +737,9 @@ body.rtl .hero__quote::after { transform: scaleX(-1); }
    mesure que l'on défile, et une petite sphère le parcourt. Purement décoratif :
    placé derrière le contenu, absent si le script ne tourne pas. */
 .trail { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.trail svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.trail svg { position: absolute; left: 0; top: 0; overflow: visible; }
+/* Le fil déjà parcouru : rogné à la hauteur atteinte par le défilement */
+.trail__clip { position: absolute; left: 0; top: 0; width: 100%; height: 0; overflow: hidden; }
 .trail__ghost { fill: none; stroke: rgba(0, 189, 102, .16); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1 13; }
 .trail__line  { fill: none; stroke: var(--green-400); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 13; opacity: .75; }
 .trail__dot {
@@ -815,6 +830,10 @@ body.rtl .ribbon { font-style: normal; }
    Dessiné par js/art.js ; sans script, la liste reste parfaitement lisible. */
 .fan { position: relative; width: min(560px, 92%); margin: 0 auto .35rem; aspect-ratio: 2 / 1.02; pointer-events: none; }
 .fan svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* Sans le script de dessin, pas de place réservée à un éventail absent */
+.fan:empty { display: none; }
+/* En arabe, la première valeur est à droite : l'éventail se lit dans le même sens */
+body.rtl .fan svg { transform: scaleX(-1); }
 .fan__petal {
   fill: url(#fanGrad); opacity: .5; mix-blend-mode: multiply; pointer-events: auto;
   transform-box: view-box; transform-origin: 0 0;
@@ -2288,9 +2307,11 @@ body.welcome { overflow: hidden; }
   position: fixed; inset: 0; z-index: 50; pointer-events: none;
   background: radial-gradient(circle at var(--vx, 50%) var(--vy, 50%), #fff 0%, #fbfffc 40%, var(--green-50) 100%);
   clip-path: circle(0 at var(--vx, 50%) var(--vy, 50%));
-  transition: clip-path .62s cubic-bezier(.6, 0, .25, 1);
+  transition: clip-path .62s cubic-bezier(.65, 0, .35, 1);
 }
-body.is-leaving .welcome__veil { clip-path: circle(150vmax at var(--vx, 50%) var(--vy, 50%)); }
+/* 78vmax : juste de quoi atteindre le coin le plus éloigné. Un rayon plus
+   grand couvrirait l'écran dès le premier tiers de l'animation. */
+body.is-leaving .welcome__veil { clip-path: circle(78vmax at var(--vx, 50%) var(--vy, 50%)); }
 body.is-leaving .flower { animation: none; }
 body.is-leaving .petal { --k: 1.5; opacity: 0; transition: transform .6s var(--ease), opacity .45s; }
 body.is-leaving .petal-on, body.is-leaving .flower.is-ready .petal-on { opacity: 0; transition: opacity .3s; }

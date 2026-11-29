@@ -268,21 +268,23 @@
     const main = document.querySelector("main");
     if (!main || document.body.dataset.page !== "home" || reduce) return;
 
-    const NS = "http://www.w3.org/2000/svg";
+    /* Deux tracés identiques superposés : le fil complet, à peine visible, et
+       le fil déjà parcouru, plus soutenu. Comme le tracé ne remonte jamais,
+       révéler le second revient à le rogner à la hauteur atteinte : un simple
+       cadre dont on change la hauteur, sans masque à recalculer à chaque image. */
     const host = document.createElement("div");
     host.className = "trail";
     host.setAttribute("aria-hidden", "true");
     host.innerHTML =
-      '<svg focusable="false"><defs><mask id="trailMask" maskUnits="userSpaceOnUse">' +
-      '<path class="trail__reveal" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/></mask></defs>' +
-      '<path class="trail__ghost"/><path class="trail__line" mask="url(#trailMask)"/></svg>' +
+      '<svg focusable="false"><path class="trail__ghost"/></svg>' +
+      '<div class="trail__clip"><svg focusable="false"><path class="trail__line"/></svg></div>' +
       '<span class="trail__dot"></span>';
     main.insertBefore(host, main.firstChild);
 
-    const svg = host.querySelector("svg");
+    const svgs = host.querySelectorAll("svg");
     const ghost = host.querySelector(".trail__ghost");
     const line = host.querySelector(".trail__line");
-    const reveal = host.querySelector(".trail__reveal");
+    const clip = host.querySelector(".trail__clip");
     const dot = host.querySelector(".trail__dot");
     let total = 0;
     let table = [];        // correspondance hauteur → longueur le long du tracé
@@ -294,10 +296,11 @@
       // Trop étroit : le fil passerait sous le texte. On s'en passe.
       if (W < 900) { host.style.display = "none"; ready = false; return; }
       host.style.display = "";
-      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-      const mask = host.querySelector("mask");
-      mask.setAttribute("x", 0); mask.setAttribute("y", 0);
-      mask.setAttribute("width", W); mask.setAttribute("height", H);
+      svgs.forEach(svg => {
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        svg.style.width = W + "px";
+        svg.style.height = H + "px";
+      });
 
       const mainTop = main.getBoundingClientRect().top;
       const mid = el => { const r = el.getBoundingClientRect(); return r.top - mainTop + r.height / 2; };
@@ -343,9 +346,9 @@
         const ym = (y0 + y1) / 2;
         d += `C${x0.toFixed(1)} ${ym.toFixed(1)} ${x1.toFixed(1)} ${ym.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
       }
-      [ghost, line, reveal].forEach(p => p.setAttribute("d", d));
+      ghost.setAttribute("d", d);
+      line.setAttribute("d", d);
       total = ghost.getTotalLength();
-      reveal.style.strokeDasharray = total;
 
       table = [];
       const samples = 260;
@@ -374,8 +377,8 @@
       if (!ready) return;
       const mainTop = main.getBoundingClientRect().top;
       const l = lengthAt(-mainTop + window.innerHeight * 0.62);
-      reveal.style.strokeDashoffset = Math.max(0, total - l);
       const p = ghost.getPointAtLength(l);
+      clip.style.height = Math.max(0, p.y).toFixed(1) + "px";
       dot.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
       host.classList.toggle("is-on", l > 4 && l < total - 6);
     }

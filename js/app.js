@@ -174,7 +174,12 @@
     }));
   }
 
+  // Mouvement réduit demandé par le visiteur : le chiffre s'affiche d'emblée,
+  // sans défiler de zéro jusqu'à sa valeur.
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   function animateCount(target) {
+    if (reduceMotion) { currentCount = target; paintCount(target); return; }
     const from = currentCount ?? 0;
     const dur = 1400;
     const start = performance.now();
